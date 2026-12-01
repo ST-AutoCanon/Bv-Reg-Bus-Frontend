@@ -191,20 +191,28 @@ const BusDocumentCards: React.FC<BusDocumentCardsProps> = ({
                 throw new Error("Backend returned an invalid JSON response.");
               }
 
-              if (!response.ok) {
+              let formData: Record<string, any> = {};
+
+              if (response.ok) {
+                const fetchedData = result.data?.data ?? result.data;
+
+                if (
+                  fetchedData &&
+                  typeof fetchedData === "object" &&
+                  !Array.isArray(fetchedData)
+                ) {
+                  formData = fetchedData;
+                }
+              } else if (form.id === "form3" && response.status === 404) {
+                console.warn(
+                  "Table 3 record not found. Generating blank Form 3 template."
+                );
+
+                formData = {};
+              } else {
                 throw new Error(
                   result.message || `API failed: ${response.status}`
                 );
-              }
-
-              const formData = result.data?.data ?? result.data;
-
-              if (
-                !formData ||
-                typeof formData !== "object" ||
-                Array.isArray(formData)
-              ) {
-                throw new Error(`${form.name} data is empty or invalid.`);
               }
 
               console.log("========== FORM 2 DOWNLOAD DEBUG ==========");
