@@ -170,6 +170,33 @@ type DetailsProps = {
 
 const API_URL = (process.env.REACT_APP_BASE_URL || "").replace(/\/+$/, "");
 
+const getVehicleImageUrl = (imagePath?: string) => {
+  console.log("[VEHICLE IMAGE] Original image path:", imagePath);
+  console.log("[VEHICLE IMAGE] API_URL:", API_URL);
+
+  if (!imagePath) {
+    console.warn("[VEHICLE IMAGE] No image path received. Using default image.");
+    return Busimage;
+  }
+
+  if (/^https?:\/\//i.test(imagePath)) {
+    console.log("[VEHICLE IMAGE] Full image URL:", imagePath);
+    return imagePath;
+  }
+
+  const backendURL = API_URL
+    .replace(/\/api\/?$/, "")
+    .replace(/\/+$/, "");
+
+  const finalImageURL =
+    `${backendURL}/${imagePath.replace(/^\/+/, "")}`;
+
+  console.log("[VEHICLE IMAGE] Backend URL:", backendURL);
+  console.log("[VEHICLE IMAGE] Final image URL:", finalImageURL);
+
+  return finalImageURL;
+};
+
 /*
 |--------------------------------------------------------------------------
 | TOKEN RETRIEVAL
@@ -524,6 +551,11 @@ const Details = ({
         );
 
         const loadedSubmission = result.data;
+        console.log("[VEHICLE IMAGE API RESPONSE]", {
+          submissionId,
+          completeSubmission: loadedSubmission,
+          vehicleImage: loadedSubmission?.vehicleImage,
+        });
 
         if (!loadedSubmission || typeof loadedSubmission !== "object") {
           throw new Error(
@@ -1645,14 +1677,23 @@ const Details = ({
         <div className="flex min-h-[90px] shrink-0 flex-wrap items-center gap-8 bg-[#205F8F] px-8 py-5 text-white">
           <div className="h-[70px] w-[70px] shrink-0 overflow-hidden rounded-full border-4 border-yellow-400 bg-white">
             <img
-              src={
-                submission?.vehicleImage
-                  ? `${API_URL.replace(/\/api$/, "")}/${submission.vehicleImage.replace(/^\/+/, "")}`
-                  : Busimage
-              }
+              src={getVehicleImageUrl(submission?.vehicleImage)}
               alt="Vehicle"
               className="h-full w-full rounded-full object-cover"
+              onLoad={(event) => {
+                console.log("[VEHICLE IMAGE SUCCESS]", {
+                  imageURL: event.currentTarget.src,
+                  naturalWidth: event.currentTarget.naturalWidth,
+                  naturalHeight: event.currentTarget.naturalHeight,
+                });
+              }}
               onError={(event) => {
+                console.error("[VEHICLE IMAGE FAILED]", {
+                  imageURL: event.currentTarget.src,
+                  error: "Browser could not load vehicle image",
+                });
+
+                event.currentTarget.onerror = null;
                 event.currentTarget.src = Busimage;
               }}
             />
