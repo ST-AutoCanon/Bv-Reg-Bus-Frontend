@@ -2,7 +2,6 @@
 import React, { useEffect, useState, useCallback } from "react";
 import generateForm2 from "../../generator/form2Generator";
 import generateForm3 from "../../generator/form3Generator";
-
 interface BusDocumentCardsProps {
   submissionId: string;
   progressByForm?: Record<string, number>;
@@ -208,13 +207,45 @@ const BusDocumentCards: React.FC<BusDocumentCardsProps> = ({
                 throw new Error(`${form.name} data is empty or invalid.`);
               }
 
-              console.log(`${form.name} data:`, formData);
+              console.log("========== FORM 2 DOWNLOAD DEBUG ==========");
+
+              console.log(
+                "Complete API response:",
+                JSON.stringify(result, null, 2)
+              );
+
+              console.log(
+                "Data passed to generator:",
+                JSON.stringify(formData, null, 2)
+              );
+
+              console.log("Technology fields:", {
+                regenerativeBraking:
+                  formData?.["vbd-1"]?.regenerativeBraking,
+
+                startStopSystem:
+                  formData?.["vbd-1"]?.startStopSystem,
+
+                tyrePressureMonitoringSystem:
+                  formData?.["vbd-1"]?.tyrePressureMonitoringSystem,
+
+                sixOrMoreSpeedTransmission:
+                  formData?.["vbd-1"]?.sixOrMoreSpeedTransmission,
+
+                anyOtherTechnology:
+                  formData?.["vbd-1"]?.anyOtherTechnology,
+              });
+
+              console.log("Available top-level keys:", Object.keys(formData || {}));
+
+              console.log("===========================================");
 
               // Generate the selected document
+              // Generate the selected document using backend data
               if (form.id === "form2") {
                 await generateForm2(formData, submissionId);
               } else if (form.id === "form3") {
-                await generateForm3(formData);
+                await generateForm3(formData, submissionId);
               }
 
               console.log(`${form.name} download triggered`);

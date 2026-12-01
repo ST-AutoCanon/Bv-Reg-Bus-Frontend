@@ -705,46 +705,7 @@ setSubmissions(result);
                             <EditIcon w={5} h={5} />
                           </button>
 
-                          {/* Copy Request ID */}
-
-                          <button
-                            type="button"
-                            title="Copy request ID"
-                            aria-label="Copy request ID"
-                            onClick={() =>
-                              void handleCopyRequestId(submission._id)
-                            }
-                            style={{
-                              display: "inline-flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              border: "none",
-                              background: "transparent",
-                              color: "#172033",
-                              cursor: "pointer",
-                              padding: "4px",
-                            }}
-                          >
-                            <svg
-                              width="22"
-                              height="22"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="1.9"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            >
-                              <rect
-                                x="8"
-                                y="8"
-                                width="13"
-                                height="13"
-                                rx="2"
-                              />
-                              <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
-                            </svg>
-                          </button>
+                          
                         </div>
                       </td>
                     </tr>

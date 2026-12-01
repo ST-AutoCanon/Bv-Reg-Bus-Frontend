@@ -63,11 +63,7 @@ const Sidebar = ({
       isVisible(category.visibility, values)
     );
 
-  const bottomItems = [
-    { name: "Documents", icon: FileText },
-    { name: "Notification", icon: Bell },
-    { name: "Setting", icon: Settings },
-  ];
+  
 
   return (
     <aside
@@ -116,35 +112,7 @@ border-r border-[#D5E1DC]
           );
         })}
 
-        {/* BOTTOM MENU ITEMS */}
-        <div className="shrink-0">
-          {bottomItems.map((item) => {
-            const Icon = item.icon;
-
-            return (
-              <div
-                key={item.name}
-                className={`
-  flex min-h-[52px] items-center
-  ${collapsed ? "justify-center px-0" : "gap-4 px-6"}
-  py-3 text-sm font-medium text-white
-`}
-              >
-                <Icon
-                  size={21}
-                  strokeWidth={2}
-                  className="shrink-0"
-                />
-
-                {!collapsed && (
-                  <span className="whitespace-nowrap">
-                    {item.name}
-                  </span>
-                )}
-              </div>
-            );
-          })}
-        </div>
+        
 
       </nav>
     </aside>

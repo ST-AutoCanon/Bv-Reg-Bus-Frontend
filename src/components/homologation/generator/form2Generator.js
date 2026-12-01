@@ -79,8 +79,8 @@ const FIELD_KEY_MAP = {
     "vbd-1",
     "sixOrMoreSpeedTransmission",
   ],
-  anyOtherTechnologyDetails: ["vbd-1", "anyOtherTechnology"],
-
+anyOtherTechnology: ["vbd-1", "anyOtherTechnology"],
+anyOtherTechnologyDetails: ["vbd-1", "anyOtherTechnology"],
   // Vehicle class
   vehicleClass: ["vbd-1", "vehicleClass"],
 };
@@ -147,40 +147,72 @@ const getFieldValue = (data, key, fallback = "") => {
   return String(fallback ?? "");
 };
 
+
+
+
 const getVariantValue = (data, key, variant, fallback = "") => {
-  // Check explicit variant structure first.
   const mappedField = FIELD_KEY_MAP[key];
 
-  if (mappedField) {
-    const [subCategoryId, fieldName] = mappedField;
-
-    const mappedVariantValue =
-      data?.[subCategoryId]?.[variant]?.[fieldName];
-
-    if (
-      mappedVariantValue !== undefined &&
-      mappedVariantValue !== null &&
-      mappedVariantValue !== ""
-    ) {
-      return formatFieldValue(mappedVariantValue, fallback);
-    }
+  if (!mappedField) {
+    console.warn("[FORM 2] Missing FIELD_KEY_MAP entry:", key);
+    return String(fallback ?? "");
   }
 
-  const value =
-    data?.[variant]?.[key] ??
-    data?.[`${variant}_${key}`];
+  const [subCategoryId, fieldName] = mappedField;
+
+  // Actual API response structure passed to generateForm2().
+  const root =
+    data?.data?.data ??
+    data?.data ??
+    data;
+
+  const vehicleData = root?.[subCategoryId] ?? {};
+
+  // Read flattened values saved by the backend.
+  const flattenedKey = `${fieldName}_${variant}`;
+  const value = vehicleData[flattenedKey];
 
   if (value !== undefined && value !== null && value !== "") {
     return formatFieldValue(value, fallback);
   }
 
-  // Base column uses the actual saved form field.
-  if (variant === "base") {
-    return getFieldValue(data, key, fallback);
+  // Support nested variant values as a fallback.
+  const nestedValue = vehicleData?.[variant]?.[fieldName];
+
+  if (
+    nestedValue !== undefined &&
+    nestedValue !== null &&
+    nestedValue !== ""
+  ) {
+    return formatFieldValue(nestedValue, fallback);
   }
+
+  // Base column can also use the original field value.
+  if (variant === "base") {
+    const baseValue = vehicleData[fieldName];
+
+    if (
+      baseValue !== undefined &&
+      baseValue !== null &&
+      baseValue !== ""
+    ) {
+      return formatFieldValue(baseValue, fallback);
+    }
+  }
+
+  console.warn("[FORM 2] Matrix value not found:", {
+    key,
+    fieldName,
+    variant,
+    flattenedKey,
+    vehicleData,
+  });
 
   return String(fallback ?? "");
 };
+
+
+
 
 
 // --------------------------------------------------
@@ -554,7 +586,7 @@ const createFooterCell = (
   <w:tcW w:w="${width}" w:type="dxa"/>
 
   <w:tcBorders>
-    <w:bottom w:val="single" w:sz="6" w:color="FF8080"/>
+    <w:bottom w:val="single" w:sz="8" w:color="FF0000"/>
   </w:tcBorders>
 
  <w:tcMar>
@@ -577,7 +609,7 @@ const createFooterCell = (
           <w:r>
             <w:rPr>
               ${bold ? "<w:b/>" : ""}
-              <w:color w:val="FF8080"/>
+              <w:color w:val="FF0000"/>
               <w:sz w:val="24"/>
               <w:szCs w:val="24"/>
             </w:rPr>
@@ -626,12 +658,12 @@ const createFooterSection = () => `
   <w:tblInd w:w="0" w:type="dxa"/>
 
   <w:tblBorders>
-    <w:top w:val="single" w:sz="6" w:color="FF8080"/>
-    <w:left w:val="single" w:sz="6" w:color="FF8080"/>
-    <w:bottom w:val="single" w:sz="6" w:color="FF8080"/>
-    <w:right w:val="single" w:sz="6" w:color="FF8080"/>
-    <w:insideV w:val="single" w:sz="6" w:color="FF8080"/>
-    <w:insideH w:val="single" w:sz="6" w:color="FF8080"/>
+    <w:top w:val="single" w:sz="6" w:color="FF0000"/>
+    <w:left w:val="single" w:sz="6" w:color="FF0000"/>
+    <w:bottom w:val="single" w:sz="6" w:color="FF0000"/>
+    <w:right w:val="single" w:sz="6" w:color="FF0000"/>
+    <w:insideV w:val="single" w:sz="6" w:color="FF0000"/>
+    <w:insideH w:val="single" w:sz="6" w:color="FF0000"/>
   </w:tblBorders>
 
   <w:tblLayout w:type="fixed"/>
@@ -1038,34 +1070,80 @@ if (secondPageRows.length) {
 // 8. CO2 MATRIX ON PAGE 2
 
 if (matrixItems.length) {
-  const matrixRows = matrixItems.map((row) => ({
+  console.log("[FORM 2] Complete form data:", form2Data);
+console.log("[FORM 2] Vehicle details (vbd-1):", form2Data?.["vbd-1"]);
+console.log("========== CO2 MATRIX DATA INSPECTION ==========");
+
+const technologyFields = [
+  "regenerativeBraking",
+  "startStopSystem",
+  "tyrePressureMonitoringSystem",
+  "sixOrMoreSpeedTransmission",
+  "anyOtherTechnologyDetails",
+];
+
+const rootData =
+  form2Data?.data?.data ??
+  form2Data?.data ??
+  form2Data;
+
+const vehicleData =
+  rootData?.values?.["vbd-1"] ??
+  rootData?.["vbd-1"];
+
+console.log(
+  "[FORM 2] Actual T2 vehicle data:",
+  JSON.stringify(vehicleData, null, 2)
+);
+console.log("VBD-1 field names:", Object.keys(vehicleData || {}));
+
+technologyFields.forEach((field) => {
+  console.log(`[FIELD INSPECTION] ${field}`, {
+    directValue: vehicleData?.[field],
+    baseValue: vehicleData?.base?.[field],
+    variant1Value: vehicleData?.variant1?.[field],
+    variant2Value: vehicleData?.variant2?.[field],
+  });
+});
+
+console.log("Full VBD-1 data:", JSON.stringify(vehicleData, null, 2));
+console.log("Full Form 2 data:", JSON.stringify(form2Data, null, 2));
+
+console.log("===============================================");
+
+const matrixRows = matrixItems.map((row) => {
+  const baseValue = getVariantValue(
+    form2Data, row.key, "base", row.base
+  );
+
+  const variant1Value = getVariantValue(
+    form2Data, row.key, "variant1", row.variant1
+  );
+
+  const variant2Value = getVariantValue(
+    form2Data, row.key, "variant2", row.variant2
+  );
+
+  console.log("[FORM 2 MATRIX DEBUG]", {
+    clause: row.clause,
+    description: row.description,
+    csvKey: row.key,
+    mappedField: FIELD_KEY_MAP[row.key],
+    baseValue,
+    variant1Value,
+    variant2Value,
+  });
+
+  return {
     values: [
       row.description,
-
-      getVariantValue(
-        form2Data,
-        row.key,
-        "base",
-        row.base
-      ),
-
-      getVariantValue(
-        form2Data,
-        row.key,
-        "variant1",
-        row.variant1
-      ),
-
-      getVariantValue(
-        form2Data,
-        row.key,
-        "variant2",
-        row.variant2
-      ),
+      baseValue,
+      variant1Value,
+      variant2Value,
     ],
-
     bold: [false, false, false, false],
-  }));
+  };
+});
 
   bodyContent += createTable(
     [
