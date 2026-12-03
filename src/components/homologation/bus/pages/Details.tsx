@@ -171,8 +171,6 @@ type DetailsProps = {
 const API_URL = (process.env.REACT_APP_BASE_URL || "").replace(/\/+$/, "");
 
 const getVehicleImageUrl = (imagePath?: string) => {
-  console.log("[VEHICLE IMAGE] Original image path:", imagePath);
-  console.log("[VEHICLE IMAGE] API_URL:", API_URL);
 
   if (!imagePath) {
     console.warn("[VEHICLE IMAGE] No image path received. Using default image.");
@@ -396,8 +394,7 @@ const Details = ({
 
   const mainContentRef = useRef<HTMLElement | null>(null);
 
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const [categories, setCategories] = useState<Category[]>([]);
   const [subCategories, setSubCategories] = useState<SubCategory[]>([]);
   const [fields, setFields] = useState<Field[]>([]);
@@ -628,6 +625,13 @@ const Details = ({
             response,
             "Failed to fetch registered user details"
           );
+
+        console.log("========== FRONTEND REGISTERED USER API ==========");
+        console.log("[HTTP STATUS]", response.status);
+        console.log("[FULL API RESPONSE]", result);
+        console.log("[API VEHICLE IMAGE]", result.body?.vehicleImage);
+        console.log("[API ORIGINAL IMAGE NAME]", result.body?.vehicleImageName);
+        console.log("===================================================");
 
         if (cancelled) return;
 
@@ -1652,11 +1656,13 @@ const Details = ({
       {/* LEFT SIDEBAR */}
       <div
         className={`
-          hidden h-full shrink-0 overflow-hidden
-          lg:flex
-          transition-[width] duration-300 ease-in-out
-          ${sidebarCollapsed ? "w-[76px]" : "w-[300px]"}
-        `}
+    hidden h-full shrink-0 overflow-hidden
+    lg:flex
+    transition-[width] duration-300 ease-in-out
+    ${sidebarCollapsed ? "w-[76px]" : "w-[300px]"}
+  `}
+        onMouseEnter={() => setSidebarCollapsed(false)}
+        onMouseLeave={() => setSidebarCollapsed(true)}
       >
         <Sidebar
           categories={categories}
@@ -1670,8 +1676,7 @@ const Details = ({
       {/* RIGHT CONTENT */}
       <div
         className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
-        onMouseEnter={() => setSidebarCollapsed(true)}
-        onMouseLeave={() => setSidebarCollapsed(false)}
+
       >
         {/* BLUE VEHICLE INFORMATION HEADER */}
         <div className="flex min-h-[90px] shrink-0 flex-wrap items-center gap-8 bg-[#205F8F] px-8 py-5 text-white">

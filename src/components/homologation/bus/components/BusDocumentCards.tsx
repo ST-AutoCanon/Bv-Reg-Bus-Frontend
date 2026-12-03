@@ -2,10 +2,28 @@
 import React, { useEffect, useState, useCallback } from "react";
 import generateForm2 from "../../generator/form2Generator";
 import generateForm3 from "../../generator/form3Generator";
+import generateForm11 from "../../generator/form11Generator";
+import generateTable5 from "../../generator/form5Generator";
+import generateTable6 from "../../generator/form6Generator";
 interface BusDocumentCardsProps {
   submissionId: string;
   progressByForm?: Record<string, number>;
 }
+const getStoredToken = () => {
+  try {
+    const persisted = localStorage.getItem("persist:root");
+
+    if (!persisted) return "";
+
+    const root = JSON.parse(persisted);
+    const loginCredential = JSON.parse(root.loginCredential || "{}");
+
+    return loginCredential?.token || "";
+  } catch (error) {
+    console.error("Failed to retrieve authentication token:", error);
+    return "";
+  }
+};
 
 const BUS_FORMS = [
   { id: "form2", name: "Form 2" },
@@ -101,6 +119,12 @@ const BusDocumentCards: React.FC<BusDocumentCardsProps> = ({
       const submission = result.data?.data ?? result.data;
       const tables = submission?.tables || {};
 
+      console.log("[FORM 11 T11 DATA]", tables.T11);
+console.log(
+  "[FORM 11 COMPLETION PERCENTAGE]",
+  tables.T11?.completionPercentage
+);
+
       const updatedProgress: Record<string, number> = {};
 
       Object.entries(FORM_TABLE_MAP).forEach(([formId, tableKey]) => {
@@ -150,8 +174,65 @@ const BusDocumentCards: React.FC<BusDocumentCardsProps> = ({
             Math.min(100, progressByForm[form.id] ?? 0)
           );
 
+          const fetchDocumentFieldConfigs = async () => {
+            const token = getAuthToken();
+
+            const subCategoryIds = ["md-1", "mpd-1", "vbd-1"];
+
+            const responses = await Promise.all(
+              subCategoryIds.map((subCategoryId) =>
+                fetch(
+                  `${API_URL}/bus/fields/subcategory/${subCategoryId}`,
+                  {
+                    method: "GET",
+                    headers: {
+                      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                      Accept: "application/json",
+                    },
+                  }
+                )
+              )
+            );
+
+            const results = await Promise.all(
+              responses.map(async (response, index) => {
+                if (!response.ok) {
+                  throw new Error(
+                    `Failed to fetch fields for ${subCategoryIds[index]}`
+                  );
+                }
+
+                return response.json();
+              })
+            );
+
+            const allFields = results.flatMap((result) =>
+              Array.isArray(result.data?.fields)
+                ? result.data.fields
+                : []
+            );
+
+            console.log("[FORM 2] All fetched field configurations:", allFields);
+
+            return allFields;
+          };
+
+
           const handleDownload = async (form: (typeof BUS_FORMS)[number]) => {
-            if (form.id !== "form2" && form.id !== "form3") return;
+            const documentConfig: Record<
+              string,
+              { endpoint: string; name: string }
+            > = {
+              form2: { endpoint: "table2", name: "Form 2" },
+              form3: { endpoint: "table3", name: "Form 3" },
+              form5: { endpoint: "table5", name: "Form 5" },
+              form6: { endpoint: "table6", name: "Form 6" },
+              form11: { endpoint: "table11", name: "Form 11" },
+            };
+
+            const config = documentConfig[form.id];
+
+            if (!config) return;
 
             try {
               const token = getAuthToken();
@@ -166,9 +247,7 @@ const BusDocumentCards: React.FC<BusDocumentCardsProps> = ({
                 return;
               }
 
-              // Select API endpoint according to the form
-              const tableNumber = form.id === "form2" ? "table2" : "table3";
-              const url = `${API_URL}/bus/${tableNumber}/${submissionId}`;
+              const url = `${API_URL}/bus/${config.endpoint}/${submissionId}`;
 
               console.log("Downloading:", form.name);
               console.log("API URL:", url);
@@ -191,62 +270,69 @@ const BusDocumentCards: React.FC<BusDocumentCardsProps> = ({
                 throw new Error("Backend returned an invalid JSON response.");
               }
 
-              if (!response.ok) {
-                throw new Error(
-                  result.message || `API failed: ${response.status}`
-                );
-              }
+              let formData: Record<string, any> = {};
 
-              const formData = result.data?.data ?? result.data;
+              if (response.ok) {
+                const fetchedData = result.data?.data ?? result.data;
 
-              if (
-                !formData ||
-                typeof formData !== "object" ||
-                Array.isArray(formData)
+                if (
+                  fetchedData &&
+                  typeof fetchedData === "object" &&
+                  !Array.isArray(fetchedData)
+                ) {
+                  formData = fetchedData;
+                }
+              } else if (
+                response.status === 404 &&
+                ["form2","form3", "form5", "form6","form11"].includes(form.id)
               ) {
-                throw new Error(`${form.name} data is empty or invalid.`);
+                console.warn(
+                  `${form.name} record not found. Generating blank official template.`
+                );
+
+                formData = {};
+              } else {
+                throw new Error(result.message || `API failed: ${response.status}`);
               }
 
-              console.log("========== FORM 2 DOWNLOAD DEBUG ==========");
+              console.log(`${form.name} API response:`, result);
+              console.log(`${form.name} data:`, formData);
 
-              console.log(
-                "Complete API response:",
-                JSON.stringify(result, null, 2)
-              );
+              // Generate selected document
+              switch (form.id) {
+                case "form2": {
+                  const fields = await fetchDocumentFieldConfigs();
 
-              console.log(
-                "Data passed to generator:",
-                JSON.stringify(formData, null, 2)
-              );
+                  await generateForm2(formData, submissionId, fields);
+                  break;
+                }
 
-              console.log("Technology fields:", {
-                regenerativeBraking:
-                  formData?.["vbd-1"]?.regenerativeBraking,
 
-                startStopSystem:
-                  formData?.["vbd-1"]?.startStopSystem,
+                case "form3": {
+                  const fields = await fetchDocumentFieldConfigs();
 
-                tyrePressureMonitoringSystem:
-                  formData?.["vbd-1"]?.tyrePressureMonitoringSystem,
 
-                sixOrMoreSpeedTransmission:
-                  formData?.["vbd-1"]?.sixOrMoreSpeedTransmission,
+                  await generateForm3(formData, submissionId, fields);
+                  break;
+                }
 
-                anyOtherTechnology:
-                  formData?.["vbd-1"]?.anyOtherTechnology,
-              });
-
-              console.log("Available top-level keys:", Object.keys(formData || {}));
-
-              console.log("===========================================");
-
-              // Generate the selected document
-              // Generate the selected document using backend data
-              if (form.id === "form2") {
-                await generateForm2(formData, submissionId);
-              } else if (form.id === "form3") {
-                await generateForm3(formData, submissionId);
+                case "form5":{
+                  await generateTable5(formData, submissionId);
+                  break;
               }
+                  
+
+                  case "form6":{
+                  await generateTable6(formData,submissionId);
+                  break;
+                  }
+                
+
+                case "form11":{
+                  await generateForm11(formData, submissionId);
+                  break;
+              }
+            }
 
               console.log(`${form.name} download triggered`);
 
@@ -336,7 +422,9 @@ const BusDocumentCards: React.FC<BusDocumentCardsProps> = ({
 
                 <button
                   type="button"
-                  disabled={form.id !== "form2" && form.id !== "form3"}
+                  disabled={
+                    !["form2", "form3", "form5", "form6","form11"].includes(form.id)
+                  }
                   onClick={() => void handleDownload(form)}
                   title={
                     form.id === "form2"
@@ -352,13 +440,13 @@ const BusDocumentCards: React.FC<BusDocumentCardsProps> = ({
                     borderRadius: "50%",
                     border: "3px solid white",
                     backgroundColor:
-                      form.id === "form2" || form.id === "form3"
+                      ["form2", "form3", "form5", "form6","form11"].includes(form.id)
                         ? "#f47721"
                         : "#cccccc",
                     color: "#ffffff",
                     fontSize: "19px",
                     cursor:
-                      form.id === "form2" || form.id === "form3"
+                      ["form2", "form3", "form5", "form6","form11"].includes(form.id)
                         ? "pointer"
                         : "not-allowed",
                   }}

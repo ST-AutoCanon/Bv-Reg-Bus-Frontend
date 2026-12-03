@@ -30,6 +30,7 @@ type Field = {
   | "textarea"
   | "heading"
   | "subheading";
+  shortLabel?: string;
   placeholder?: string;
   prefix?: string;
   suggestionFrom?: string;
@@ -83,6 +84,10 @@ const FormFields = ({
   const visibleFields = fields.filter((field) =>
     isVisible(field.visibility, values)
   );
+  console.log(
+  "SHORT LABEL:",
+  fields.find((f) => f.name === "tyreTypeSpecifications")
+);
 
   // Backend technology variants
   const technologyVariants = Array.isArray(variantconfig)
@@ -187,6 +192,9 @@ const FormFields = ({
   };
 
 
+  const getShortLabel = (field: Field) => {
+    return field.shortLabel || field.label;
+  };
 
   // Normal field rendering
   const renderField = (field: Field) => {
@@ -197,7 +205,9 @@ const FormFields = ({
       return (
         <div className="col-span-full mb-2">
           <h3 className="text-lg font-bold text-gray-800">
-            {field.label}
+            <span title={field.label} className="cursor-help">
+              {getShortLabel(field)}
+            </span>
           </h3>
         </div>
       );
@@ -208,7 +218,9 @@ const FormFields = ({
       return (
         <div className="col-span-full mb-1">
           <h4 className="text-base font-semibold text-gray-700">
-            {field.label}
+            <span title={field.label} className="cursor-help">
+              {getShortLabel(field)}
+            </span>
           </h4>
         </div>
       );
@@ -326,7 +338,7 @@ const FormFields = ({
           <span className="text-sm text-gray-700">
             {fieldErrors[field.name] ||
               field.placeholder ||
-              field.label}
+              getShortLabel(field)}
           </span>
         </label>
       );
@@ -527,7 +539,9 @@ const FormFields = ({
             {technologyFields.map((field) => (
               <tr key={field.id}>
                 <td className="border border-gray-300 px-4 py-3 text-sm font-medium text-gray-700">
-                  {field.label}
+                  <span title={field.label} className="cursor-help">
+                    {getShortLabel(field)}
+                  </span>
 
                   {field.isRequired && (
                     <span className="ml-1 text-red-500">*</span>
@@ -603,7 +617,9 @@ const FormFields = ({
             {weighmentFields.map((field) => (
               <tr key={field.id}>
                 <td className="border border-gray-300 px-4 py-3 text-sm font-medium text-gray-700">
-                  {field.label}
+                  <span title={field.label} className="cursor-help">
+                    {getShortLabel(field)}
+                  </span>
 
                   {field.isRequired && (
                     <span className="ml-1 text-red-500">*</span>
@@ -656,8 +672,11 @@ const FormFields = ({
               {field.type !== "heading" &&
                 field.type !== "subheading" && (
                   <div className="mb-2 flex items-center gap-2">
-                    <label className="text-sm font-medium leading-5 text-gray-700">
-                      {field.label}
+                    <label
+                      title={field.label}
+                      className="text-sm font-medium leading-5 text-gray-700 cursor-help"
+                    >
+                      {getShortLabel(field)}
 
                       {field.isRequired && (
                         <span className="ml-1 text-red-500">*</span>
