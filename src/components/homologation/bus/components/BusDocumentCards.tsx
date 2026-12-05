@@ -402,6 +402,7 @@
 
 
 
+import { tr } from "date-fns/locale";
 import React, { useEffect, useState, useCallback } from "react";
 
 interface BusDocumentCardsProps {
@@ -462,7 +463,7 @@ const BUS_FORMS: BusForm[] = [
     name: "Form 8",
     documentKey: "table8",
     fileName: "Table 8.docx",
-    isDownloadEnabled: false,
+    isDownloadEnabled: true,
   },
   {
     id: "form11",
@@ -476,7 +477,7 @@ const BUS_FORMS: BusForm[] = [
     name: "Form 13",
     documentKey: "table13",
     fileName: "Table 13.docx",
-    isDownloadEnabled: false,
+    isDownloadEnabled: true,
   },
   {
     id: "form22p2",
@@ -497,21 +498,21 @@ const BUS_FORMS: BusForm[] = [
     name: "Table 22B",
     documentKey: "table22B",
     fileName: "Table 22B.docx",
-    isDownloadEnabled: false,
+    isDownloadEnabled: true,
   },
   {
     id: "t22c",
     name: "Table 22C",
     documentKey: "table22C",
     fileName: "Table 22C.docx",
-    isDownloadEnabled: false,
+    isDownloadEnabled: true,
   },
   {
     id: "t22d",
     name: "Table 22D",
     documentKey: "table22D",
     fileName: "Table 22D.docx",
-    isDownloadEnabled: false,
+    isDownloadEnabled: true,
   },
 ];
 
@@ -794,10 +795,6 @@ const BusDocumentCards: React.FC<BusDocumentCardsProps> = ({
         `${submissionId}/documents/` +
         `${form.documentKey}`;
 
-      console.log("Downloading document:", form.name);
-      console.log("Document key:", form.documentKey);
-      console.log("API URL:", url);
-
       const response = await fetch(url, {
         method: "GET",
         headers: {
@@ -910,7 +907,6 @@ const BusDocumentCards: React.FC<BusDocumentCardsProps> = ({
 
           const isDownloading = downloadingDocument === form.id;
 
-          const isAnyDownloading = downloadingDocument !== null;
 
           return (
             <div
@@ -991,51 +987,47 @@ const BusDocumentCards: React.FC<BusDocumentCardsProps> = ({
                   {progress} %
                 </span>
 
+
                 {/* Download Button */}
 
-               <button
-  type="button"
-  disabled={!form.isDownloadEnabled || isAnyDownloading}
-  onClick={() => void handleDownload(form)}
-  title={
-    form.isDownloadEnabled
-      ? `Download ${form.name} Word document`
-      : `${form.name} download is coming soon`
-  }
-  aria-label={
-    form.isDownloadEnabled
-      ? `Download ${form.name} Word document`
-      : `${form.name} download unavailable`
-  }
-  style={{
-    position: "absolute",
-    top: "-12px",
-    left: "-7px",
-    width: "34px",
-    height: "34px",
-    borderRadius: "50%",
-    border: "3px solid white",
-    backgroundColor: !form.isDownloadEnabled
-      ? "#cccccc"
-      : isDownloading
-        ? "#6da719"
-        : isAnyDownloading
-          ? "#cccccc"
-          : "#f47721",
-    color: "#ffffff",
-    fontSize: "19px",
-    cursor:
-      !form.isDownloadEnabled || isAnyDownloading
-        ? "not-allowed"
-        : "pointer",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 0,
-  }}
->
-  {isDownloading ? "..." : "↓"}
-</button>
+                <button
+                  type="button"
+                  disabled={!form.isDownloadEnabled || isDownloading}
+                  onClick={() => void handleDownload(form)}
+                  title={
+                    form.isDownloadEnabled
+                      ? `Download ${form.name} Word document`
+                      : `${form.name} download is coming soon`
+                  }
+                  aria-label={`Download ${form.name} Word document`}
+                  style={{
+                    position: "absolute",
+                    top: "-12px",
+                    left: "-7px",
+                    width: "34px",
+                    height: "34px",
+                    borderRadius: "50%",
+                    border: "3px solid white",
+                    backgroundColor: !form.isDownloadEnabled
+                      ? "#cccccc"
+                      : isDownloading
+                        ? "#6da719"
+                        : "#f47721",
+                    color: "#ffffff",
+                    fontSize: "19px",
+                    cursor:
+                      !form.isDownloadEnabled || isDownloading
+                        ? "not-allowed"
+                        : "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    padding: 0,
+                  }}
+                >
+                  {isDownloading ? "..." : "↓"}
+                </button>
+
               </div>
 
               {/* Document Status */}
