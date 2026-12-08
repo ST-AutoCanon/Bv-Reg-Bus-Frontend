@@ -8,6 +8,7 @@ import FormFields from "../components/FormFields";
 import FormActions from "../components/FormAction";
 import Busimage from "../../../../assets/images/Busimage1.png";
 import ApproveSuccess from "../../../Auth/approveSuccess";
+import SealSignDetails from "../components/SealSignDetails";
 
 import {
   type FormValues,
@@ -171,6 +172,8 @@ type DetailsProps = {
 const API_URL = (process.env.REACT_APP_BASE_URL || "").replace(/\/+$/, "");
 
 const getVehicleImageUrl = (imagePath?: string) => {
+  console.log("[VEHICLE IMAGE] Original image path:", imagePath);
+  console.log("[VEHICLE IMAGE] API_URL:", API_URL);
 
   if (!imagePath) {
     console.warn("[VEHICLE IMAGE] No image path received. Using default image.");
@@ -394,7 +397,8 @@ const Details = ({
 
   const mainContentRef = useRef<HTMLElement | null>(null);
 
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
   const [categories, setCategories] = useState<Category[]>([]);
   const [subCategories, setSubCategories] = useState<SubCategory[]>([]);
   const [fields, setFields] = useState<Field[]>([]);
@@ -626,13 +630,6 @@ const Details = ({
             "Failed to fetch registered user details"
           );
 
-        console.log("========== FRONTEND REGISTERED USER API ==========");
-        console.log("[HTTP STATUS]", response.status);
-        console.log("[FULL API RESPONSE]", result);
-        console.log("[API VEHICLE IMAGE]", result.body?.vehicleImage);
-        console.log("[API ORIGINAL IMAGE NAME]", result.body?.vehicleImageName);
-        console.log("===================================================");
-
         if (cancelled) return;
 
         // Support different API response structures.
@@ -792,6 +789,17 @@ const Details = ({
       setWdVariants([]);
       setLoadingSubCategories(false);
       return;
+    }
+    if (currentCategory.code === "SEAL_SIGN_DETAILS") {
+      setSubCategories([]);
+      setFields([]);
+      setVariants([]);
+      setWdVariants([]);
+      setLoadingSubCategories(false);
+
+      return () => {
+        cancelled = true;
+      };
     }
 
     const loadSubCategories = async () => {
@@ -1656,13 +1664,11 @@ const Details = ({
       {/* LEFT SIDEBAR */}
       <div
         className={`
-    hidden h-full shrink-0 overflow-hidden
-    lg:flex
-    transition-[width] duration-300 ease-in-out
-    ${sidebarCollapsed ? "w-[76px]" : "w-[300px]"}
-  `}
-        onMouseEnter={() => setSidebarCollapsed(false)}
-        onMouseLeave={() => setSidebarCollapsed(true)}
+          hidden h-full shrink-0 overflow-hidden
+          lg:flex
+          transition-[width] duration-300 ease-in-out
+          ${sidebarCollapsed ? "w-[76px]" : "w-[300px]"}
+        `}
       >
         <Sidebar
           categories={categories}
@@ -1676,7 +1682,8 @@ const Details = ({
       {/* RIGHT CONTENT */}
       <div
         className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
-
+        onMouseEnter={() => setSidebarCollapsed(true)}
+        onMouseLeave={() => setSidebarCollapsed(false)}
       >
         {/* BLUE VEHICLE INFORMATION HEADER */}
         <div className="flex min-h-[90px] shrink-0 flex-wrap items-center gap-8 bg-[#205F8F] px-8 py-5 text-white">
@@ -1736,93 +1743,127 @@ const Details = ({
         </div>
 
         {/* MAIN FORM AREA */}
+
         <main
           ref={mainContentRef}
           className="min-h-0 w-full flex-1 overflow-x-hidden overflow-y-auto"
         >
           <div className="w-full px-5 pb-8 pt-6">
-            {/* SUBCATEGORY TABS */}
-            {loadingSubCategories ? (
-              <div className="px-4 py-4 text-sm text-slate-500">
-                Loading subcategories...
-              </div>
-            ) : (
-              <SubCategories
-                categories={subCategories}
-                selectedCategory={selectedSubCategory}
-                values={formValues}
-                onCategoryChange={handleSubCategoryChange}
+            {/* DEBUG INFORMATION */}
+
+            {(() => {
+              console.group("[Details - SealSign DEBUG]");
+              console.log("Current Category:", currentCategory);
+              console.log("Category Code:", currentCategory?.code);
+              console.log(
+                "Is Seal Sign Category:",
+                currentCategory?.code === "SEAL_SIGN_DETAILS",
+              );
+              console.log("Submission ID:", submissionId);
+              console.log("API URL:", API_URL);
+              console.log("Token available:", Boolean(token));
+              console.groupEnd();
+
+              return null;
+            })()}
+
+            {currentCategory?.code === "SEAL_SIGN_DETAILS" ? (
+              <SealSignDetails
+                submissionId={submissionId}
+                token={token}
+                apiUrl={API_URL}
               />
-            )}
+            ) : (
+              <>
+                {/* SUBCATEGORY TABS */}
 
-            {/* FORM CARD */}
-            <div className="w-full rounded-b-lg rounded-tr-lg border border-[#e5e7eb] bg-white shadow-sm">
-              {/* FORM TITLE */}
-              <div className="border-b border-[#e5e7eb] px-6 py-6 sm:px-8">
-                <h2 className="text-xl font-semibold text-[#173b63]">
-                  {currentCategory?.name || "Manufacturer Details"}
-                  {" - "}
-                  {currentSubCategory?.code ||
-                    currentSubCategory?.name ||
-                    ""}
-                </h2>
-              </div>
-
-              {/* DYNAMIC FIELDS */}
-              {loadingFields ? (
-                <div className="py-8 text-sm text-slate-500">
-                  Loading fields...
-                </div>
-              ) : fields.length > 0 ? (
-                <div className="min-w-0">
-                  <FormFields
-                    fields={fields}
-                    variantconfig={variants}
-                    wdVariants={wdVariants}
-                    values={
-                      currentSubCategory
-                        ? formValues[currentSubCategory.id] || {}
-                        : {}
-                    }
-                    suggestions={manufacturerSuggestions}
-                    onChange={handleFieldChange}
-                    fieldErrors={fieldErrors}
+                {loadingSubCategories ? (
+                  <div className="px-4 py-4 text-sm text-slate-500">
+                    Loading subcategories...
+                  </div>
+                ) : (
+                  <SubCategories
+                    categories={subCategories}
+                    selectedCategory={selectedSubCategory}
+                    values={formValues}
+                    onCategoryChange={handleSubCategoryChange}
                   />
-                </div>
-              ) : (
-                <div className="py-8 text-sm text-slate-500">
-                  No fields available.
-                </div>
-              )}
+                )}
 
-              {/* ERROR MESSAGE */}
-              {error && (
-                <div
-                  role="alert"
-                  className="mt-6 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
-                >
-                  <p className="font-semibold">
-                    Unable to complete request
-                  </p>
+                {/* FORM CARD */}
 
-                  <p className="mt-1">{error}</p>
+                <div className="w-full rounded-b-lg rounded-tr-lg border border-[#e5e7eb] bg-white shadow-sm">
+                  {/* FORM TITLE */}
+
+                  <div className="border-b border-[#e5e7eb] px-6 py-6 sm:px-8">
+                    <h2 className="text-xl font-semibold text-[#173b63]">
+                      {currentCategory?.name || "Manufacturer Details"}
+                      {" - "}
+                      {currentSubCategory?.code ||
+                        currentSubCategory?.name ||
+                        ""}
+                    </h2>
+                  </div>
+
+                  {/* DYNAMIC FIELDS */}
+
+                  {loadingFields ? (
+                    <div className="py-8 text-sm text-slate-500">
+                      Loading fields...
+                    </div>
+                  ) : fields.length > 0 ? (
+                    <div className="min-w-0">
+                      <FormFields
+                        fields={fields}
+                        variantconfig={variants}
+                        wdVariants={wdVariants}
+                        values={
+                          currentSubCategory
+                            ? formValues[currentSubCategory.id] || {}
+                            : {}
+                        }
+                        suggestions={manufacturerSuggestions}
+                        onChange={handleFieldChange}
+                        fieldErrors={fieldErrors}
+                      />
+                    </div>
+                  ) : (
+                    <div className="py-8 text-sm text-slate-500">
+                      No fields available.
+                    </div>
+                  )}
+
+                  {/* ERROR MESSAGE */}
+
+                  {error && (
+                    <div
+                      role="alert"
+                      className="mt-6 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+                    >
+                      <p className="font-semibold">
+                        Unable to complete request
+                      </p>
+                      <p className="mt-1">{error}</p>
+                    </div>
+                  )}
+
+                  {/* FORM ACTIONS */}
+
+                  <div className="mt-6 w-full px-6 pb-6">
+                    <FormActions
+                      onCancel={handleCancel}
+                      onSave={() => void handleSave()}
+                      saving={saving}
+                    />
+                  </div>
                 </div>
-              )}
-
-              {/* FORM ACTIONS */}
-              <div className="mt-6 w-full px-6 pb-6">
-                <FormActions
-                  onCancel={handleCancel}
-                  onSave={() => void handleSave()}
-                  saving={saving}
-                />
-              </div>
-            </div>
+              </>
+            )}
           </div>
         </main>
 
         {/* MOBILE ACTIONS */}
-        <div className="sticky bottom-0 bg-white p-4 sm:hidden">
+        {/* <div className="sticky bottom-0 bg-white p-4 sm:hidden">
           <div className="flex gap-3">
             <button
               type="button"
@@ -1842,7 +1883,30 @@ const Details = ({
               {saving ? "Saving..." : "Submit"}
             </button>
           </div>
-        </div>
+        </div> */}
+        {currentCategory?.code !== "SEAL_SIGN_DETAILS" && (
+          <div className="sticky bottom-0 bg-white p-4 sm:hidden">
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={handleCancel}
+                disabled={saving}
+                className="flex-1 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                onClick={() => void handleSave()}
+                disabled={saving}
+                className="flex-1 rounded-lg bg-[#2875bd] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+              >
+                {saving ? "Saving..." : "Submit"}
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* SUCCESS POPUP */}
