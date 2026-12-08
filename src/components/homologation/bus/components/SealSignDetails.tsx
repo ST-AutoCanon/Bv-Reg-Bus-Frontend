@@ -1,0 +1,876 @@
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Plus, Trash2, Upload, FileImage, X, RefreshCw } from "lucide-react";
+
+// ======================================================
+// TYPES
+// ======================================================
+
+type SealSignRecord = {
+  _id: string;
+  submissionId: string;
+  documentNumber: string;
+  name: string;
+  designation: string;
+  image: string;
+  fileSize?: number;
+};
+
+type SealSignDetailsProps = {
+  submissionId: string;
+  token: string | null;
+  apiUrl: string;
+};
+
+type FormValues = {
+  documentNumber: string;
+  name: string;
+  designation: string;
+};
+
+const emptyForm: FormValues = {
+  documentNumber: "",
+  name: "",
+  designation: "",
+};
+
+// ======================================================
+// COMPONENT
+// ======================================================
+
+const SealSignDetails: React.FC<SealSignDetailsProps> = ({
+  submissionId,
+  token,
+  apiUrl,
+}) => {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [record, setRecord] = useState<SealSignRecord | null>(null);
+  const [form, setForm] = useState<FormValues>({ ...emptyForm });
+
+  const [image, setImage] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState("");
+
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  // ======================================================
+  // API URLS
+  // ======================================================
+
+  const baseUrl = (apiUrl || "").replace(/\/+$/, "");
+
+  const endpoint = `${baseUrl}/bus/seal-sign/submission/${encodeURIComponent(
+    submissionId || "",
+  )}`;
+
+  const isUpdating = Boolean(record?._id);
+
+  // ======================================================
+  // IMAGE URL
+  // ======================================================
+
+  const getImageUrl = useCallback(
+    (imagePath?: string) => {
+      if (!imagePath) return "";
+
+      if (/^https?:\/\//i.test(imagePath)) {
+        return imagePath;
+      }
+
+      const backendURL = baseUrl.replace(/\/api\/?$/, "");
+
+      const cleanPath = imagePath.replace(/^\/+/, "").replace(/^api\//, "");
+
+      return `${backendURL}/${cleanPath}`;
+    },
+    [baseUrl],
+  );
+
+  // ======================================================
+  // API RESPONSE HANDLER
+  // ======================================================
+
+  const readResponse = async (response: Response) => {
+    const responseText = await response.text();
+
+    let result: any = {};
+
+    if (responseText) {
+      try {
+        result = JSON.parse(responseText);
+      } catch {
+        throw new Error("Server returned an invalid JSON response.");
+      }
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        result?.message ||
+          result?.error ||
+          `Request failed with status ${response.status}.`,
+      );
+    }
+
+    return result;
+  };
+
+  // ======================================================
+  // RESET FORM
+  // ======================================================
+
+  const resetForm = () => {
+    setRecord(null);
+    setForm({ ...emptyForm });
+    setImage(null);
+    setImagePreview("");
+    setError("");
+    setSuccess("");
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
+  // ======================================================
+  // LOAD EXISTING RECORD
+  // ======================================================
+
+  const loadRecord = useCallback(
+    async (signal?: AbortSignal) => {
+      if (!submissionId) {
+        setRecord(null);
+        setForm({ ...emptyForm });
+        setLoadFailed(true);
+        setError("Submission ID is missing.");
+        setLoading(false);
+        return;
+      }
+
+      if (!token) {
+        setRecord(null);
+        setForm({ ...emptyForm });
+        setLoadFailed(true);
+        setError("Authentication token not found. Please sign in again.");
+        setLoading(false);
+        return;
+      }
+
+      try {
+        setLoading(true);
+        setLoadFailed(false);
+        setError("");
+
+        const response = await fetch(endpoint, {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/json",
+          },
+          cache: "no-store",
+          signal,
+        });
+
+        const result = await readResponse(response);
+
+        if (signal?.aborted) return;
+
+        let data: any = null;
+
+        if (result && Object.prototype.hasOwnProperty.call(result, "data")) {
+          data = result.data;
+        } else if (
+          result &&
+          Object.prototype.hasOwnProperty.call(result, "body")
+        ) {
+          data = result.body;
+        } else if (
+          result &&
+          Object.prototype.hasOwnProperty.call(result, "sealSign")
+        ) {
+          data = result.sealSign;
+        } else if (result?.sealSigns !== undefined) {
+          data = result.sealSigns;
+        } else if (result?._id) {
+          data = result;
+        } else if (Array.isArray(result)) {
+          data = result;
+        }
+
+        const finalRecord: SealSignRecord | null = Array.isArray(data)
+          ? (data[0] ?? null)
+          : data && typeof data === "object"
+            ? data
+            : null;
+
+        if (finalRecord?._id) {
+          setRecord(finalRecord);
+
+          setForm({
+            documentNumber: finalRecord.documentNumber || "",
+            name: finalRecord.name || "",
+            designation: finalRecord.designation || "",
+          });
+
+          setImage(null);
+          setImagePreview(getImageUrl(finalRecord.image));
+        } else {
+          setRecord(null);
+          setForm({ ...emptyForm });
+          setImage(null);
+          setImagePreview("");
+        }
+
+        if (fileInputRef.current) {
+          fileInputRef.current.value = "";
+        }
+
+        setLoadFailed(false);
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") {
+          return;
+        }
+
+        if (!signal?.aborted) {
+          setRecord(null);
+          setForm({ ...emptyForm });
+          setImage(null);
+          setImagePreview("");
+          setLoadFailed(true);
+
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Unable to load Seal & Signature details.",
+          );
+        }
+      } finally {
+        if (!signal?.aborted) {
+          setLoading(false);
+        }
+      }
+    },
+    [submissionId, endpoint, token, getImageUrl],
+  );
+
+  // ======================================================
+  // INITIAL LOAD
+  // ======================================================
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    void loadRecord(controller.signal);
+
+    return () => {
+      controller.abort();
+    };
+  }, [loadRecord]);
+
+  // ======================================================
+  // CLEAN UP IMAGE PREVIEW URL
+  // ======================================================
+
+  useEffect(() => {
+    return () => {
+      if (imagePreview.startsWith("blob:")) {
+        URL.revokeObjectURL(imagePreview);
+      }
+    };
+  }, [imagePreview]);
+
+  // ======================================================
+  // FIELD CHANGE
+  // ======================================================
+
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = event.target;
+
+    setForm((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+
+    setError("");
+    setSuccess("");
+  };
+
+  // ======================================================
+  // IMAGE CHANGE
+  // ======================================================
+
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+    if (!allowedTypes.includes(file.type)) {
+      setError("Only JPG, PNG and WEBP images are allowed.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Image size cannot exceed 5 MB.");
+      event.target.value = "";
+      return;
+    }
+
+    setError("");
+    setSuccess("");
+
+    setImage(file);
+    setImagePreview(URL.createObjectURL(file));
+  };
+
+  // ======================================================
+  // REMOVE SELECTED IMAGE
+  // ======================================================
+
+  const handleRemoveImage = () => {
+    setImage(null);
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+
+    if (record?.image) {
+      setImagePreview(getImageUrl(record.image));
+    } else {
+      setImagePreview("");
+    }
+  };
+
+  // ======================================================
+  // RETRY LOAD
+  // ======================================================
+
+  const handleRetry = () => {
+    void loadRecord();
+  };
+
+  // ======================================================
+  // SAVE - POST OR PUT
+  // ======================================================
+
+  const handleSubmit = async () => {
+    if (saving || loading || deleting) return;
+
+    if (loadFailed) {
+      setError("Please reload the record before saving.");
+      return;
+    }
+
+    if (!token) {
+      setError("Please sign in again.");
+      return;
+    }
+
+    if (!submissionId) {
+      setError("Submission ID is missing.");
+      return;
+    }
+
+    if (
+      !form.documentNumber.trim() ||
+      !form.name.trim() ||
+      !form.designation.trim()
+    ) {
+      setError("Please fill in all required fields.");
+      return;
+    }
+
+    if (!record && !image) {
+      setError("Please select a Seal & Signature image.");
+      return;
+    }
+
+    if (record && !record.image && !image) {
+      setError("Please upload a Seal & Signature image.");
+      return;
+    }
+
+    try {
+      setSaving(true);
+      setError("");
+      setSuccess("");
+
+      const formData = new FormData();
+
+      formData.append("documentNumber", form.documentNumber.trim());
+      formData.append("name", form.name.trim());
+      formData.append("designation", form.designation.trim());
+
+      if (image) {
+        formData.append("image", image);
+      }
+
+      const updating = Boolean(record?._id);
+
+      const url =
+        updating && record
+          ? `${baseUrl}/bus/seal-sign/${encodeURIComponent(record._id)}`
+          : endpoint;
+
+      const method = updating ? "PUT" : "POST";
+
+      const response = await fetch(url, {
+        method,
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/json",
+        },
+        body: formData,
+      });
+
+      await readResponse(response);
+
+      setSuccess(
+        updating
+          ? "Seal & Signature details updated successfully."
+          : "Seal & Signature details saved successfully.",
+      );
+
+      setImage(null);
+
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+
+      await loadRecord();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to save Seal & Signature details.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // ======================================================
+  // DELETE
+  // ======================================================
+
+  const handleDelete = async () => {
+    if (!token || !record?._id) {
+      setError("Unable to identify the record. Please refresh.");
+      return;
+    }
+
+    if (deleting || saving || loading) return;
+
+    const confirmed = window.confirm(
+      "Are you sure you want to delete these Seal & Signature details?",
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setDeleting(true);
+      setError("");
+      setSuccess("");
+
+      const url = `${baseUrl}/bus/seal-sign/${encodeURIComponent(record._id)}`;
+
+      const response = await fetch(url, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/json",
+        },
+      });
+
+      await readResponse(response);
+
+      resetForm();
+      setSuccess("Seal & Signature details deleted successfully.");
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Unable to delete the record.",
+      );
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  // ======================================================
+  // RENDER
+  // ======================================================
+
+  return (
+    <div
+      className="mx-auto w-full max-w-6xl space-y-6"
+      style={{
+        display: "block",
+        visibility: "visible",
+        opacity: 1,
+        width: "100%",
+        minHeight: "300px",
+        height: "auto",
+        position: "relative",
+      }}
+    >
+      {/* HEADER */}
+
+      <div
+        className="flex flex-wrap items-center justify-between gap-4"
+        style={{ display: "flex", visibility: "visible" }}
+      >
+        <div>
+          <h2 className="text-xl font-semibold text-slate-800">
+            Seal & Signature Details
+          </h2>
+
+          <p className="mt-1 text-sm text-slate-500">
+            Add or update the seal and signature details for this submission.
+          </p>
+        </div>
+
+        <span
+          className={`rounded-lg border px-4 py-2 text-sm font-medium ${
+            record
+              ? "border-green-200 bg-green-50 text-green-700"
+              : "border-slate-200 bg-white text-slate-600"
+          }`}
+        >
+          {record ? "Record Available" : "New Record"}
+        </span>
+      </div>
+
+      {/* LOADING */}
+
+      {loading && (
+        <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+          Loading Seal & Signature details...
+        </div>
+      )}
+
+      {/* ERROR */}
+
+      {error && (
+        <div
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
+          <p>{error}</p>
+
+          {loadFailed && (
+            <button
+              type="button"
+              onClick={handleRetry}
+              className="mt-3 inline-flex items-center gap-2 rounded-lg border border-red-300 bg-white px-3 py-2 font-medium hover:bg-red-100"
+            >
+              <RefreshCw size={15} />
+              Retry loading
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* SUCCESS */}
+
+      {success && (
+        <div
+          role="status"
+          className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
+        >
+          {success}
+        </div>
+      )}
+
+      {/* ADD / UPDATE SECTION */}
+
+      <div
+        id="seal-sign-details-form"
+        className="w-full rounded-xl border border-slate-200 bg-white shadow-sm"
+        style={{
+          display: "block",
+          visibility: "visible",
+          opacity: 1,
+          width: "100%",
+          minHeight: "300px",
+          height: "auto",
+          position: "relative",
+          overflow: "visible",
+          backgroundColor: "#ffffff",
+          border: "1px solid #cbd5e1",
+          marginTop: "24px",
+          zIndex: 1,
+        }}
+      >
+        {/* SECTION HEADER */}
+
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-6 py-4"
+          style={{ display: "flex", visibility: "visible" }}
+        >
+          <div>
+            <h3 className="font-semibold text-slate-800">
+              {record
+                ? "Update Seal & Signature Details"
+                : "Add Seal & Signature Details"}
+            </h3>
+
+            <p className="mt-1 text-xs text-slate-500">
+              {record
+                ? "Saved details are loaded. Edit the fields directly."
+                : "Enter the details and upload the required image."}
+            </p>
+          </div>
+
+          {record && (
+            <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
+              Existing Data
+            </span>
+          )}
+        </div>
+
+        {/* SECTION CONTENT */}
+
+        <div
+          className="space-y-5 p-6"
+          style={{
+            display: "block",
+            visibility: "visible",
+            opacity: 1,
+            width: "100%",
+          }}
+        >
+          {/* TEXT FIELDS */}
+
+          <div
+            className="grid grid-cols-1 gap-5 md:grid-cols-2"
+            style={{
+              display: "grid",
+              gridTemplateColumns:
+                "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
+              gap: "20px",
+              width: "100%",
+            }}
+          >
+            {[
+              {
+                name: "documentNumber",
+                label: "Document Number",
+                placeholder: "Enter document number",
+              },
+              {
+                name: "name",
+                label: "Name",
+                placeholder: "Enter person's name",
+              },
+              {
+                name: "designation",
+                label: "Designation",
+                placeholder: "Enter designation",
+              },
+            ].map((field) => (
+              <div
+                key={field.name}
+                style={{
+                  display: "block",
+                  width: "100%",
+                  visibility: "visible",
+                }}
+              >
+                <label
+                  htmlFor={`seal-sign-${field.name}`}
+                  className="mb-2 block text-sm font-medium text-slate-700"
+                  style={{ display: "block", visibility: "visible" }}
+                >
+                  {field.label}
+                  <span className="ml-1 text-red-500">*</span>
+                </label>
+
+                <input
+                  id={`seal-sign-${field.name}`}
+                  type="text"
+                  name={field.name}
+                  value={form[field.name as keyof FormValues]}
+                  onChange={handleChange}
+                  placeholder={field.placeholder}
+                  required
+                  disabled={loading || saving || deleting}
+                  style={{
+                    display: "block",
+                    visibility: "visible",
+                    opacity: 1,
+                    width: "100%",
+                    minHeight: "42px",
+                    padding: "10px 12px",
+                    color: "#0f172a",
+                    backgroundColor: "#ffffff",
+                    border: "1px solid #cbd5e1",
+                    borderRadius: "8px",
+                    boxSizing: "border-box",
+                  }}
+                />
+              </div>
+            ))}
+          </div>
+
+          {/* IMAGE UPLOAD */}
+
+          <div
+            style={{
+              display: "block",
+              width: "100%",
+              visibility: "visible",
+            }}
+          >
+            <label className="mb-2 block text-sm font-medium text-slate-700">
+              Seal & Signature Image
+              {!record && <span className="ml-1 text-red-500">*</span>}
+            </label>
+
+            <label
+              className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 px-5 py-8 transition hover:border-blue-400 hover:bg-blue-50"
+              style={{
+                display: "flex",
+                visibility: "visible",
+                width: "100%",
+                minHeight: "140px",
+                border: "2px dashed #cbd5e1",
+                borderRadius: "8px",
+                cursor: "pointer",
+                backgroundColor: "#f8fafc",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Upload size={28} className="mb-2 text-slate-500" />
+
+              <span className="text-sm font-medium text-slate-700">
+                {image
+                  ? "Choose another image"
+                  : record
+                    ? "Click to replace the existing image"
+                    : "Click here to upload an image"}
+              </span>
+
+              <span className="mt-1 text-xs text-slate-500">
+                JPG, PNG or WEBP � Maximum 5 MB
+              </span>
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleImageChange}
+                disabled={loading || saving || deleting}
+                style={{ display: "none" }}
+              />
+            </label>
+
+            {/* IMAGE PREVIEW */}
+
+            {imagePreview && (
+              <div className="mt-4">
+                <p className="mb-2 text-sm font-medium text-slate-600">
+                  {image ? "New Image Preview" : "Saved Image"}
+                </p>
+
+                <div className="relative inline-block rounded-lg border border-slate-200 bg-white p-2">
+                  <img
+                    src={imagePreview}
+                    alt="Seal and signature preview"
+                    style={{
+                      display: "block",
+                      width: "208px",
+                      height: "144px",
+                      objectFit: "contain",
+                    }}
+                  />
+
+                  {image && (
+                    <button
+                      type="button"
+                      onClick={handleRemoveImage}
+                      disabled={saving || deleting}
+                      className="absolute -right-2 -top-2 rounded-full bg-red-600 p-1.5 text-white shadow hover:bg-red-700 disabled:opacity-50"
+                      title="Remove selected image"
+                    >
+                      <X size={14} />
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {!imagePreview && record && (
+              <div className="mt-3 flex items-center gap-2 text-sm text-slate-500">
+                <FileImage size={18} />
+                No saved image available. Please upload an image.
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* ACTION BUTTONS */}
+
+        <div
+          className="flex flex-wrap justify-end gap-3 border-t border-slate-200 bg-slate-50 px-6 py-4"
+          style={{
+            display: "flex",
+            visibility: "visible",
+            borderTop: "1px solid #e2e8f0",
+            padding: "16px 24px",
+            backgroundColor: "#f8fafc",
+          }}
+        >
+          {record && (
+            <button
+              type="button"
+              onClick={handleDelete}
+              disabled={deleting || saving || loading}
+              className="mr-auto flex items-center gap-2 rounded-lg bg-red-50 px-5 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Trash2 size={16} />
+              {deleting ? "Deleting..." : "Delete"}
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={handleSubmit}
+            disabled={saving || loading || deleting || loadFailed}
+            className="flex items-center gap-2 rounded-lg bg-[#205F8F] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#174c75] disabled:cursor-not-allowed disabled:opacity-50"
+            style={{
+              display: "inline-flex",
+              visibility: "visible",
+              opacity: saving || loading || deleting || loadFailed ? 0.5 : 1,
+              backgroundColor: "#205F8F",
+              color: "#ffffff",
+              padding: "10px 24px",
+              borderRadius: "8px",
+              cursor:
+                saving || loading || deleting || loadFailed
+                  ? "not-allowed"
+                  : "pointer",
+            }}
+          >
+            <Plus size={17} />
+
+            {saving
+              ? isUpdating
+                ? "Updating..."
+                : "Saving..."
+              : isUpdating
+                ? "Update Details"
+                : "Save Details"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default SealSignDetails;

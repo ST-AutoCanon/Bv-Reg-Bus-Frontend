@@ -18,6 +18,7 @@ import {
   Disc3,
   Cog,
   Construction,
+  PenTool,
 } from "lucide-react";
 
 type Category = {
@@ -43,6 +44,7 @@ const getCategoryIcon = (name: string) => {
   if (value.includes("weighment")) return Weight;
   if (value.includes("tyre")) return Disc3;
   if (value.includes("wheel rim")) return Cog;
+  if (value.includes("seal")) return PenTool;
 
   return FileText;
 };
