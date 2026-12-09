@@ -1032,7 +1032,7 @@ const BusDocumentCards: React.FC<BusDocumentCardsProps> = ({
 
               {/* Document Status */}
 
-              <div
+              {/* <div
                 style={{
                   marginTop: "12px",
                   fontSize: "13px",
@@ -1046,7 +1046,7 @@ const BusDocumentCards: React.FC<BusDocumentCardsProps> = ({
                   : progress === 100
                     ? "Completed"
                     : "Progress"}
-              </div>
+              </div> */}
             </div>
           );
         })}
