@@ -171,31 +171,52 @@ type DetailsProps = {
 
 const API_URL = (process.env.REACT_APP_BASE_URL || "").replace(/\/+$/, "");
 
-const getVehicleImageUrl = (imagePath?: string) => {
-  console.log("[VEHICLE IMAGE] Original image path:", imagePath);
-  console.log("[VEHICLE IMAGE] API_URL:", API_URL);
+// const getVehicleImageUrl = (imagePath?: string) => {
+  // console.log("[VEHICLE IMAGE] Original image path:", imagePath);
+  // console.log("[VEHICLE IMAGE] API_URL:", API_URL);
 
-  if (!imagePath) {
-    console.warn("[VEHICLE IMAGE] No image path received. Using default image.");
-    return Busimage;
+  // if (!imagePath) {
+  //   console.warn("[VEHICLE IMAGE] No image path received. Using default image.");
+  //   return Busimage;
+  // }
+
+  // if (/^https?:\/\//i.test(imagePath)) {
+  //   console.log("[VEHICLE IMAGE] Full image URL:", imagePath);
+  //   return imagePath;
+  // }
+
+//   const backendURL = API_URL
+//     .replace(/\/api\/?$/, "")
+//     .replace(/\/+$/, "");
+
+//   const finalImageURL =
+//     `${backendURL}/${imagePath.replace(/^\/+/, "")}`;
+
+//   console.log("[VEHICLE IMAGE] Backend URL:", backendURL);
+//   console.log("[VEHICLE IMAGE] Final image URL:", finalImageURL);
+
+//   return finalImageURL;
+// };
+
+
+const getDefaultVehicleImageUrl = () => {
+  const backendURL = API_URL.replace(/\/api\/?$/, "").replace(/\/+$/, "");
+
+  return `${backendURL}/uploads/vehicleimage/default.png`;
+};
+
+const getVehicleImageUrl = (imagePath?: string) => {
+  if (!imagePath || !imagePath.trim()) {
+    return getDefaultVehicleImageUrl();
   }
 
   if (/^https?:\/\//i.test(imagePath)) {
-    console.log("[VEHICLE IMAGE] Full image URL:", imagePath);
     return imagePath;
   }
 
-  const backendURL = API_URL
-    .replace(/\/api\/?$/, "")
-    .replace(/\/+$/, "");
+  const backendURL = API_URL.replace(/\/api\/?$/, "").replace(/\/+$/, "");
 
-  const finalImageURL =
-    `${backendURL}/${imagePath.replace(/^\/+/, "")}`;
-
-  console.log("[VEHICLE IMAGE] Backend URL:", backendURL);
-  console.log("[VEHICLE IMAGE] Final image URL:", finalImageURL);
-
-  return finalImageURL;
+  return `${backendURL}/${imagePath.replace(/^\/+/, "")}`;
 };
 
 /*
@@ -1689,7 +1710,7 @@ const Details = ({
         {/* BLUE VEHICLE INFORMATION HEADER */}
         <div className="flex min-h-[90px] shrink-0 flex-wrap items-center gap-8 bg-[#205F8F] px-8 py-5 text-white">
           <div className="h-[70px] w-[70px] shrink-0 overflow-hidden rounded-full border-4 border-yellow-400 bg-white">
-            <img
+            {/* <img
               src={getVehicleImageUrl(submission?.vehicleImage)}
               alt="Vehicle"
               className="h-full w-full rounded-full object-cover"
@@ -1708,6 +1729,19 @@ const Details = ({
 
                 event.currentTarget.onerror = null;
                 event.currentTarget.src = Busimage;
+              }}
+            /> */}
+
+             <img
+              src={getVehicleImageUrl(submission?.vehicleImage)}
+              alt="Vehicle"
+              className="h-full w-full rounded-full object-cover"
+              onError={(event) => {
+                const defaultImage = getDefaultVehicleImageUrl();
+
+                if (event.currentTarget.src !== defaultImage) {
+                  event.currentTarget.src = defaultImage;
+                }
               }}
             />
           </div>
