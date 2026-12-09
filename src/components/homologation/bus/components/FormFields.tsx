@@ -205,7 +205,7 @@ const FormFields = ({
       return (
         <div className="col-span-full mb-2">
           <h3 className="text-lg font-bold text-gray-800">
-            <span title={field.label} className="cursor-help">
+            <span title={field.label} >
               {getShortLabel(field)}
             </span>
           </h3>
@@ -218,7 +218,7 @@ const FormFields = ({
       return (
         <div className="col-span-full mb-1">
           <h4 className="text-base font-semibold text-gray-700">
-            <span title={field.label} className="cursor-help">
+            <span title={field.label} >
               {getShortLabel(field)}
             </span>
           </h4>
@@ -539,7 +539,7 @@ const FormFields = ({
             {technologyFields.map((field) => (
               <tr key={field.id}>
                 <td className="border border-gray-300 px-4 py-3 text-sm font-medium text-gray-700">
-                  <span title={field.label} className="cursor-help">
+                  <span title={field.label}>
                     {getShortLabel(field)}
                   </span>
 
@@ -617,7 +617,7 @@ const FormFields = ({
             {weighmentFields.map((field) => (
               <tr key={field.id}>
                 <td className="border border-gray-300 px-4 py-3 text-sm font-medium text-gray-700">
-                  <span title={field.label} className="cursor-help">
+                  <span title={field.label} >
                     {getShortLabel(field)}
                   </span>
 
@@ -674,7 +674,7 @@ const FormFields = ({
                   <div className="mb-2 flex items-center gap-2">
                     <label
                       title={field.label}
-                      className="text-sm font-medium leading-5 text-gray-700 cursor-help"
+                      className="text-sm font-medium leading-5 text-gray-700 "
                     >
                       {getShortLabel(field)}
 
