@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Plus, Trash2, Upload, FileImage, X, RefreshCw } from "lucide-react";
-
+import StatusPopup from "./StatusPopup";
 // ======================================================
 // TYPES
 // ======================================================
@@ -11,6 +11,7 @@ type SealSignRecord = {
   documentNumber: string;
   name: string;
   designation: string;
+  manufacturer: string;
   image: string;
   fileSize?: number;
 };
@@ -25,12 +26,14 @@ type FormValues = {
   documentNumber: string;
   name: string;
   designation: string;
+  manufacturer: string;
 };
 
 const emptyForm: FormValues = {
   documentNumber: "",
   name: "",
   designation: "",
+  manufacturer: "",
 };
 
 // ======================================================
@@ -214,6 +217,7 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
             documentNumber: finalRecord.documentNumber || "",
             name: finalRecord.name || "",
             designation: finalRecord.designation || "",
+            manufacturer: finalRecord.manufacturer || "",
           });
 
           setImage(null);
@@ -380,7 +384,8 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
     if (
       !form.documentNumber.trim() ||
       !form.name.trim() ||
-      !form.designation.trim()
+      !form.designation.trim() ||
+        !form.manufacturer.trim()
     ) {
       setError("Please fill in all required fields.");
       return;
@@ -406,6 +411,7 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
       formData.append("documentNumber", form.documentNumber.trim());
       formData.append("name", form.name.trim());
       formData.append("designation", form.designation.trim());
+      formData.append("manufacturer", form.manufacturer.trim());
 
       if (image) {
         formData.append("image", image);
@@ -459,6 +465,10 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
   // DELETE
   // ======================================================
 
+  // ======================================================
+  // DELETE ONLY SAVED IMAGE
+  // ======================================================
+
   const handleDelete = async () => {
     if (!token || !record?._id) {
       setError("Unable to identify the record. Please refresh.");
@@ -468,7 +478,7 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
     if (deleting || saving || loading) return;
 
     const confirmed = window.confirm(
-      "Are you sure you want to delete these Seal & Signature details?",
+      "Are you sure you want to delete only the Seal & Signature image?",
     );
 
     if (!confirmed) return;
@@ -478,7 +488,7 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
       setError("");
       setSuccess("");
 
-      const url = `${baseUrl}/bus/seal-sign/${encodeURIComponent(record._id)}`;
+      const url = `${baseUrl}/bus/seal-sign/${encodeURIComponent(record._id)}/image`;
 
       const response = await fetch(url, {
         method: "DELETE",
@@ -490,11 +500,20 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
 
       await readResponse(response);
 
-      resetForm();
-      setSuccess("Seal & Signature details deleted successfully.");
+      // Preserve all text data and the existing record
+      setRecord((previous) => (previous ? { ...previous, image: "" } : null));
+
+      setImage(null);
+      setImagePreview("");
+
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+
+      setSuccess("Seal & Signature image deleted successfully.");
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Unable to delete the record.",
+        err instanceof Error ? err.message : "Unable to delete the image.",
       );
     } finally {
       setDeleting(false);
@@ -534,7 +553,7 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
           </p>
         </div>
 
-        <span
+        {/* <span
           className={`rounded-lg border px-4 py-2 text-sm font-medium ${
             record
               ? "border-green-200 bg-green-50 text-green-700"
@@ -542,7 +561,7 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
           }`}
         >
           {record ? "Record Available" : "New Record"}
-        </span>
+        </span> */}
       </div>
 
       {/* LOADING */}
@@ -550,39 +569,6 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
       {loading && (
         <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
           Loading Seal & Signature details...
-        </div>
-      )}
-
-      {/* ERROR */}
-
-      {error && (
-        <div
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-        >
-          <p>{error}</p>
-
-          {loadFailed && (
-            <button
-              type="button"
-              onClick={handleRetry}
-              className="mt-3 inline-flex items-center gap-2 rounded-lg border border-red-300 bg-white px-3 py-2 font-medium hover:bg-red-100"
-            >
-              <RefreshCw size={15} />
-              Retry loading
-            </button>
-          )}
-        </div>
-      )}
-
-      {/* SUCCESS */}
-
-      {success && (
-        <div
-          role="status"
-          className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
-        >
-          {success}
         </div>
       )}
 
@@ -626,11 +612,11 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
             </p>
           </div>
 
-          {record && (
+          {/* {record && (
             <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
               Existing Data
             </span>
-          )}
+          )} */}
         </div>
 
         {/* SECTION CONTENT */}
@@ -664,13 +650,18 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
               },
               {
                 name: "name",
-                label: "Name",
-                placeholder: "Enter person's name",
+                label: "Homologation Engineer Name",
+                placeholder: "Enter homologation engineer name",
               },
               {
                 name: "designation",
-                label: "Designation",
-                placeholder: "Enter designation",
+                label: "Engineer Designation",
+                placeholder: "Enter engineer designation",
+              },
+              {
+                name: "manufacturer",
+                label: "Manufacturer Name",
+                placeholder: "Enter manufacturer name",
               },
             ].map((field) => (
               <div
@@ -773,20 +764,27 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
             {/* IMAGE PREVIEW */}
 
             {imagePreview && (
-              <div className="mt-4">
+              <div className="mt-4 w-full">
                 <p className="mb-2 text-sm font-medium text-slate-600">
                   {image ? "New Image Preview" : "Saved Image"}
                 </p>
 
-                <div className="relative inline-block rounded-lg border border-slate-200 bg-white p-2">
+                <div
+                  className="relative flex w-full items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 p-3"
+                  style={{
+                    maxWidth: "320px",
+                    height: "200px",
+                  }}
+                >
                   <img
                     src={imagePreview}
                     alt="Seal and signature preview"
                     style={{
                       display: "block",
-                      width: "208px",
-                      height: "144px",
+                      width: "100%",
+                      height: "100%",
                       objectFit: "contain",
+                      objectPosition: "center",
                     }}
                   />
 
@@ -795,7 +793,7 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
                       type="button"
                       onClick={handleRemoveImage}
                       disabled={saving || deleting}
-                      className="absolute -right-2 -top-2 rounded-full bg-red-600 p-1.5 text-white shadow hover:bg-red-700 disabled:opacity-50"
+                      className="absolute right-2 top-2 rounded-full bg-red-600 p-1.5 text-white shadow hover:bg-red-700 disabled:opacity-50"
                       title="Remove selected image"
                     >
                       <X size={14} />
@@ -834,7 +832,7 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
               className="mr-auto flex items-center gap-2 rounded-lg bg-red-50 px-5 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Trash2 size={16} />
-              {deleting ? "Deleting..." : "Delete"}
+              {deleting ? "Deleting..." : "Delete Image"}
             </button>
           )}
 
@@ -869,8 +867,16 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
           </button>
         </div>
       </div>
+      <StatusPopup
+        message={success || error}
+        type={success ? "success" : "error"}
+        onClose={() => {
+          setSuccess("");
+          setError("");
+        }}
+      />
     </div>
   );
-};
+};;
 
 export default SealSignDetails;
