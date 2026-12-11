@@ -1,11 +1,19 @@
 import React from "react";
 import {
-  Alert,
-  AlertIcon,
-  AlertTitle,
-  AlertDescription,
-  CloseButton,
+  Box,
+  HStack,
+  Modal,
+  ModalOverlay,
+  ModalContent,
+  ModalBody,
+  ModalCloseButton,
+  ModalFooter,
+  Image,
+  Text,
+  Button,
 } from "@chakra-ui/react";
+
+import success from "../../../../assets/images/success.png";
 
 type StatusPopupProps = {
   message: string;
@@ -21,39 +29,79 @@ const StatusPopup: React.FC<StatusPopupProps> = ({
   if (!message) return null;
 
   return (
-    <div
-      style={{
-        position: "fixed",
-        top: "24px",
-        left: "50%",
-        transform: "translateX(-50%)",
-        zIndex: 9999,
-        width: "min(420px, calc(100vw - 32px))",
-      }}
-    >
-      <Alert
-        status={type}
-        variant="solid"
-        borderRadius="lg"
-        boxShadow="lg"
-        alignItems="flex-start"
-        pr={10}
+    <Modal isOpen={!!message} onClose={onClose} isCentered>
+      <ModalOverlay />
+
+      <ModalContent
+        maxW="400px"
+        mx="16px"
+        transform="translateY(-60px)"
       >
-        <AlertIcon mt={1} />
-
-        <div style={{ flex: 1 }}>
-          <AlertTitle>{type === "success" ? "Success" : "Error"}</AlertTitle>
-          <AlertDescription>{message}</AlertDescription>
-        </div>
-
-        <CloseButton
-          position="absolute"
-          right="8px"
-          top="8px"
-          onClick={onClose}
+        <ModalCloseButton
+          color="#000"
+          top="10px"
+          right="10px"
+          zIndex={10}
         />
-      </Alert>
-    </div>
+
+        <ModalBody bg="#fff" pt="45px" pr="35px">
+          <HStack spacing={3}>
+            <Box
+              p={["15px", "20px"]}
+              display="flex"
+              justifyContent="center"
+              alignItems="center"
+            >
+              {type === "success" ? (
+                <Image src={success} alt="Success" w="30px" />
+              ) : (
+                <Box
+                  w="30px"
+                  h="30px"
+                  borderRadius="full"
+                  bg="#E53E3E"
+                  color="#fff"
+                  display="flex"
+                  alignItems="center"
+                  justifyContent="center"
+                  fontWeight="bold"
+                  fontSize="20px"
+                >
+                  !
+                </Box>
+              )}
+            </Box>
+
+            <Box flex="1">
+              <Text
+                fontSize="18px"
+                fontFamily="Open Sans"
+                color="#000"
+              >
+                {message}
+              </Text>
+            </Box>
+          </HStack>
+        </ModalBody>
+
+        <ModalFooter position="relative" h="80px">
+          <Button
+            position="absolute"
+            top="20px"
+            left="50%"
+            transform="translateX(-50%)"
+            color="#fff"
+            w="185px"
+            bg="#7FBD2C"
+            fontSize="16px"
+            _hover={{ bg: "#6DAA24" }}
+            onClick={onClose}
+          >
+            Close
+          </Button>
+        </ModalFooter>
+      </ModalContent>
+    </Modal>
   );
 };
 
