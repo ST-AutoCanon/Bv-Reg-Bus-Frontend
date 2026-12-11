@@ -60,6 +60,9 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [statusMessage, setStatusMessage] = useState("");
+const [statusType, setStatusType] =
+  useState<"success" | "error">("success");
 
   // ======================================================
   // API URLS
@@ -437,11 +440,12 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
 
       await readResponse(response);
 
-      setSuccess(
-        updating
-          ? "Seal & Signature details updated successfully."
-          : "Seal & Signature details saved successfully.",
-      );
+      setStatusType("success");
+setStatusMessage(
+  updating
+    ? "Seal & Signature details updated successfully."
+    : "Seal & Signature details saved successfully."
+);
 
       setImage(null);
 
@@ -451,11 +455,12 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
 
       await loadRecord();
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to save Seal & Signature details.",
-      );
+      setStatusType("error");
+setStatusMessage(
+  err instanceof Error
+    ? err.message
+    : "Unable to save Seal & Signature details."
+);
     } finally {
       setSaving(false);
     }
@@ -510,7 +515,8 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
         fileInputRef.current.value = "";
       }
 
-      setSuccess("Seal & Signature image deleted successfully.");
+      setStatusType("success");
+setStatusMessage("Seal & Signature image deleted successfully.");
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Unable to delete the image.",
@@ -867,14 +873,11 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
           </button>
         </div>
       </div>
-      <StatusPopup
-        message={success || error}
-        type={success ? "success" : "error"}
-        onClose={() => {
-          setSuccess("");
-          setError("");
-        }}
-      />
+     <StatusPopup
+  message={statusMessage}
+  type={statusType}
+  onClose={() => setStatusMessage("")}
+/>
     </div>
   );
 };;
