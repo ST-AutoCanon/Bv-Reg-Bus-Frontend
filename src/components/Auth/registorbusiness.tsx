@@ -604,47 +604,47 @@ const Register: FC = () => {
                 <Flex gap="8" mt="30px">
                   <FormControl>
                     <FormLabel fontWeight="700" fontSize="14px">
-                      Vehicle Image *
+                      Vehicle Image 
                     </FormLabel>
 
-                    <Input
-  type="file"
-  accept="image/jpeg,image/png,image/webp"
-  bg="#fff"
-  height="48px"
-  width="100%"
-  fontSize="15px"
-  display="flex"
-  alignItems="center"
-  pt="6px"
-  sx={{
-    "::file-selector-button": {
-      height: "34px",
-      marginTop: "0px",
-      marginRight: "12px",
-      padding: "0px 16px",
-      border: "1px solid #CBD5E0",
-      borderRadius: "5px",
-      backgroundColor: "#EDF2F7",
-      cursor: "pointer",
-      fontSize: "14px",
-    },
-  }}
-  {...register("vehicleImage", {
-    required: "Please upload vehicle image",
-    validate: {
-      fileType: (files: FileList) =>
-        !files.length ||
-        ["image/jpeg", "image/png", "image/webp"].includes(files[0].type) ||
-        "Only JPG, PNG, and WEBP images are allowed",
+                      <Input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        bg="#fff"
+                        height="48px"
+                        width="100%"
+                        fontSize="15px"
+                        display="flex"
+                        alignItems="center"
+                        pt="6px"
+                        sx={{
+                          "::file-selector-button": {
+                            height: "34px",
+                            marginTop: "0px",
+                            marginRight: "12px",
+                            padding: "0px 16px",
+                            border: "1px solid #CBD5E0",
+                            borderRadius: "5px",
+                            backgroundColor: "#EDF2F7",
+                            cursor: "pointer",
+                            fontSize: "14px",
+                          },
+                        }}
+                        {...register("vehicleImage", {
+                          
+                          validate: {
+                            fileType: (files: FileList) =>
+                              !files.length ||
+                              ["image/jpeg", "image/png", "image/webp"].includes(files[0].type) ||
+                              "Only JPG, PNG, and WEBP images are allowed",
 
-      fileSize: (files: FileList) =>
-        !files.length ||
-        files[0].size <= 5 * 1024 * 1024 ||
-        "Image must be less than 5 MB",
-    },
-  })}
-/>
+                            fileSize: (files: FileList) =>
+                              !files.length ||
+                              files[0].size <= 5 * 1024 * 1024 ||
+                              "Image must be less than 5 MB",
+                          },
+                        })}
+                      />
 
                     <FormHelperText color="red">
                       {errors.vehicleImage?.message as string}
