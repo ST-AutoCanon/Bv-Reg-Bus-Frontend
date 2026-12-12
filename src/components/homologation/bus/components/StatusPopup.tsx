@@ -32,17 +32,8 @@ const StatusPopup: React.FC<StatusPopupProps> = ({
     <Modal isOpen={!!message} onClose={onClose} isCentered>
       <ModalOverlay />
 
-      <ModalContent
-        maxW="400px"
-        mx="16px"
-        transform="translateY(-60px)"
-      >
-        <ModalCloseButton
-          color="#000"
-          top="10px"
-          right="10px"
-          zIndex={10}
-        />
+      <ModalContent maxW="400px" mx="16px" transform="translateY(-60px)">
+        <ModalCloseButton color="#000" top="10px" right="10px" zIndex={10} />
 
         <ModalBody bg="#fff" pt="45px" pr="35px">
           <HStack spacing={3}>
@@ -73,11 +64,7 @@ const StatusPopup: React.FC<StatusPopupProps> = ({
             </Box>
 
             <Box flex="1">
-              <Text
-                fontSize="18px"
-                fontFamily="Open Sans"
-                color="#000"
-              >
+              <Text fontSize="18px" fontFamily="Open Sans" color="#000">
                 {message}
               </Text>
             </Box>
