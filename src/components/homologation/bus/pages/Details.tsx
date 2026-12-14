@@ -202,7 +202,7 @@ const API_URL = (process.env.REACT_APP_BASE_URL || "").replace(/\/+$/, "");
 const getDefaultVehicleImageUrl = () => {
   const backendURL = API_URL.replace(/\/api\/?$/, "").replace(/\/+$/, "");
 
-  return `${backendURL}/uploads/vehicleimage/default.png`;
+  return `${backendURL}/uploads/vehicles/default.png`;
 };
 
 const getVehicleImageUrl = (imagePath?: string) => {
