@@ -172,18 +172,18 @@ type DetailsProps = {
 const API_URL = (process.env.REACT_APP_BASE_URL || "").replace(/\/+$/, "");
 
 // const getVehicleImageUrl = (imagePath?: string) => {
-  // console.log("[VEHICLE IMAGE] Original image path:", imagePath);
-  // console.log("[VEHICLE IMAGE] API_URL:", API_URL);
+// console.log("[VEHICLE IMAGE] Original image path:", imagePath);
+// console.log("[VEHICLE IMAGE] API_URL:", API_URL);
 
-  // if (!imagePath) {
-  //   console.warn("[VEHICLE IMAGE] No image path received. Using default image.");
-  //   return Busimage;
-  // }
+// if (!imagePath) {
+//   console.warn("[VEHICLE IMAGE] No image path received. Using default image.");
+//   return Busimage;
+// }
 
-  // if (/^https?:\/\//i.test(imagePath)) {
-  //   console.log("[VEHICLE IMAGE] Full image URL:", imagePath);
-  //   return imagePath;
-  // }
+// if (/^https?:\/\//i.test(imagePath)) {
+//   console.log("[VEHICLE IMAGE] Full image URL:", imagePath);
+//   return imagePath;
+// }
 
 //   const backendURL = API_URL
 //     .replace(/\/api\/?$/, "")
@@ -466,10 +466,14 @@ const Details = ({
       category.name.trim().toLowerCase() ===
       "manufacturer details"
   );
+  const manufacturerPlantCategory = categories.find(
+    (category) =>
+      category.name.trim().toLowerCase() ===
+      "manufacturer plant details"
+  );
 
   if (
-    currentCategory?.name.trim().toLowerCase() ===
-    "manufacturer plant details" &&
+    currentSubCategory?.categoryId === manufacturerPlantCategory?.id &&
     manufacturerCategory
   ) {
     Object.entries(formValues).forEach(
@@ -811,6 +815,7 @@ const Details = ({
       setLoadingSubCategories(false);
       return;
     }
+
     if (currentCategory.code === "SEAL_SIGN_DETAILS") {
       setSubCategories([]);
       setFields([]);
@@ -833,32 +838,62 @@ const Details = ({
         setVariants([]);
         setWdVariants([]);
 
-        const response = await fetch(
-          `${API_URL}/bus/subcategories/category/${encodeURIComponent(
-            currentCategory.id,
-          )}`,
-          {
-            method: "GET",
-            cache: "no-store",
-            headers: {
-              ...(token ? { Authorization: `Bearer ${token}` } : {}),
-              Accept: "application/json",
-              "Cache-Control": "no-cache",
-              Pragma: "no-cache",
-            },
-          },
-        );
+        const isManufacturerCategory =
+          currentCategory.name.trim().toLowerCase() ===
+          "manufacturer details";
 
-        const result = await readApiResponse<SubCategory[]>(
-          response,
-          "Failed to fetch subcategories",
-        );
+        // Always load the selected category's subcategories.
+        const categoryIds = [currentCategory.id];
 
-        const fetchedSubCategories = Array.isArray(result.data)
-          ? result.data
-          : [];
+        // Also load Manufacturer Plant Details subcategories
+        // when Manufacturer Details is selected.
+        if (
+          isManufacturerCategory &&
+          manufacturerPlantCategory &&
+          manufacturerPlantCategory.id !== currentCategory.id
+        ) {
+          categoryIds.push(manufacturerPlantCategory.id);
+        }
+
+        const responses = await Promise.all(
+          categoryIds.map(async (categoryId) => {
+            const response = await fetch(
+              `${API_URL}/bus/subcategories/category/${encodeURIComponent(
+                categoryId
+              )}`,
+              {
+                method: "GET",
+                cache: "no-store",
+                headers: {
+                  ...(token
+                    ? { Authorization: `Bearer ${token}` }
+                    : {}),
+                  Accept: "application/json",
+                  "Cache-Control": "no-cache",
+                  Pragma: "no-cache",
+                },
+              }
+            );
+
+            const result = await readApiResponse<SubCategory[]>(
+              response,
+              "Failed to fetch subcategories"
+            );
+
+            return Array.isArray(result.data) ? result.data : [];
+          })
+        );
 
         if (cancelled) return;
+
+        // Keep Manufacturer Details first and append
+        // Manufacturer Plant Details immediately after it.
+        const fetchedSubCategories = responses.flatMap(
+          (subCategoriesForCategory) =>
+            [...subCategoriesForCategory].sort(
+              (a, b) => a.displayOrder - b.displayOrder
+            )
+        );
 
         setSubCategories(fetchedSubCategories);
 
@@ -872,7 +907,9 @@ const Details = ({
           ),
         }));
 
+        // Select MD-1 first.
         setSelectedSubCategory(0);
+
       } catch (err) {
         if (cancelled) return;
 
@@ -881,7 +918,7 @@ const Details = ({
         setError(
           err instanceof Error
             ? err.message
-            : "Failed to fetch subcategories.",
+            : "Failed to fetch subcategories."
         );
 
         setSubCategories([]);
@@ -900,7 +937,13 @@ const Details = ({
     return () => {
       cancelled = true;
     };
-  }, [currentCategory?.id, token]);
+  }, [
+    currentCategory?.id,
+    currentCategory?.code,
+    currentCategory?.name,
+    manufacturerPlantCategory?.id,
+    token,
+  ]);
 
   /*
   |--------------------------------------------------------------------------
@@ -1690,7 +1733,7 @@ const Details = ({
           transition-[width] duration-300 ease-in-out
           ${sidebarCollapsed ? "w-[76px]" : "w-[300px]"}
         `}
-         onMouseEnter={() => setSidebarCollapsed(false)}
+        onMouseEnter={() => setSidebarCollapsed(false)}
         onMouseLeave={() => setSidebarCollapsed(true)}
       >
         <Sidebar
@@ -1702,7 +1745,7 @@ const Details = ({
         />
       </div>
 
-       {/* RIGHT CONTENT */}
+      {/* RIGHT CONTENT */}
       <div
         className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
 
@@ -1732,7 +1775,7 @@ const Details = ({
               }}
             /> */}
 
-             <img
+            <img
               src={getVehicleImageUrl(submission?.vehicleImage)}
               alt="Vehicle"
               className="h-full w-full rounded-full object-cover"
@@ -1831,13 +1874,11 @@ const Details = ({
                   {/* FORM TITLE */}
 
                   <div className="border-b border-[#e5e7eb] px-6 py-6 sm:px-8">
-                    <h2 className="text-xl font-semibold text-[#173b63]">
-                      {currentCategory?.name || "Manufacturer Details"}
-                      {" - "}
-                      {currentSubCategory?.code ||
-                        currentSubCategory?.name ||
-                        ""}
-                    </h2>
+                      <h2 className="text-xl font-semibold text-[#173b63]">
+                        {currentSubCategory?.categoryId === manufacturerPlantCategory?.id
+                          ? "Manufacturer Plant Details"
+                          : "Manufacturer Details"}
+                      </h2>
                   </div>
 
                   {/* DYNAMIC FIELDS */}

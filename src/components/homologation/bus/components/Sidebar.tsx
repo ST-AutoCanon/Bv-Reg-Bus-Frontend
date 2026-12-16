@@ -57,13 +57,16 @@ const Sidebar = ({
   collapsed,
 }: SidebarProps) => {
   const visibleCategories = categories
-    .map((category, originalIndex) => ({
-      category,
-      originalIndex,
-    }))
-    .filter(({ category }) =>
-      isVisible(category.visibility, values)
-    );
+  .map((category, originalIndex) => ({
+    category,
+    originalIndex,
+  }))
+  .filter(
+    ({ category }) =>
+      isVisible(category.visibility, values) &&
+      category.name.trim().toLowerCase() !==
+        "manufacturer plant details"
+  );
 
   
 
