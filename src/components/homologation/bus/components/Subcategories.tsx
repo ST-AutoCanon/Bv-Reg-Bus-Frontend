@@ -44,7 +44,9 @@ const SubCategories = ({
                 : "text-gray-600 hover:bg-white"
             }`}
           >
-            {category.name}
+            {category.name.trim().toUpperCase() === "MPD"
+  ? "MPD-1"
+  : category.name}
           </button>
         ))}
       </div>

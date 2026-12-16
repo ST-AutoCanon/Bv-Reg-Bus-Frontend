@@ -12,6 +12,7 @@ type FieldOption = {
   label: string;
   value: string;
   displayOrder: number;
+  isActive?: boolean;
 };
 
 type Field = {
@@ -85,9 +86,9 @@ const FormFields = ({
     isVisible(field.visibility, values)
   );
   console.log(
-  "SHORT LABEL:",
-  fields.find((f) => f.name === "tyreTypeSpecifications")
-);
+    "SHORT LABEL:",
+    fields.find((f) => f.name === "tyreTypeSpecifications")
+  );
 
   // Backend technology variants
   const technologyVariants = Array.isArray(variantconfig)
@@ -157,6 +158,18 @@ const FormFields = ({
   const getFieldValue = (field: Field) => {
     return values[field.name] ?? "";
   };
+  const hasOtherOption = (field: Field) =>
+    field.options?.some(
+      (option) =>
+        ["other", "others"].includes(option.value.trim().toLowerCase()) ||
+        ["other", "others"].includes(option.label.trim().toLowerCase())
+    ) ?? false;
+
+  const isOtherSelected = (value: unknown) =>
+    ["other", "others"].includes(String(value ?? "").trim().toLowerCase());
+
+  const getOtherFieldName = (fieldName: string) =>
+    `${fieldName}Other`;
 
 
   const getFieldClass = (fieldName: string, extraClass = "") => {
@@ -265,27 +278,50 @@ const FormFields = ({
     }
 
     if (field.type === "dropdown" || field.type === "select") {
-      return (
-        <select
-          value={String(value)}
-          required={field.isRequired}
-          onChange={(event) => {
-            onChange(field.name, event.target.value);
-          }}
-          className={getFieldClass(field.name, "h-11")}
-        >
-          <option value="">
-            {placeholder || "Select an option"}
-          </option>
+      const showOtherInput =
+        hasOtherOption(field) && isOtherSelected(value);
 
-          {[...(field.options ?? [])]
-            .sort((a, b) => a.displayOrder - b.displayOrder)
-            .map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-        </select>
+      const otherFieldName = getOtherFieldName(field.name);
+
+      return (
+        <div className="space-y-3">
+          <select
+            value={String(value ?? "")}
+            required={field.isRequired}
+            onChange={(event) => {
+              onChange(field.name, event.target.value);
+            }}
+            className={getFieldClass(field.name, "h-11")}
+          >
+            <option value="" disabled>
+              {placeholder || "Select an option"}
+            </option>
+
+            {[...(field.options ?? [])]
+              .sort((a, b) => a.displayOrder - b.displayOrder)
+              .map((option) => (
+                <option
+                  key={option.value}
+                  value={option.value}
+                  disabled={option.isActive === false}
+                >
+                  {option.label}
+                </option>
+              ))}
+          </select>
+
+          {showOtherInput && (
+            <input
+              type="text"
+              value={String(values[otherFieldName] ?? "")}
+              placeholder={`Please specify ${field.label}`}
+              onChange={(event) =>
+                onChange(otherFieldName, event.target.value)
+              }
+              className={getFieldClass(otherFieldName, "h-11")}
+            />
+          )}
+        </div>
       );
     }
 
@@ -428,27 +464,50 @@ const FormFields = ({
 
 
     if (field.type === "dropdown" || field.type === "select") {
-      return (
-        <select
-          value={String(value)}
-          required={field.isRequired}
-          onChange={(event) =>
-            onChange(fieldName, event.target.value)
-          }
-          className={getFieldClass(fieldName, "h-11")}
-        >
-          <option value="">
-            {placeholder || "Select"}
-          </option>
+      const showOtherInput =
+        hasOtherOption(field) && isOtherSelected(value);
 
-          {[...(field.options ?? [])]
-            .sort((a, b) => a.displayOrder - b.displayOrder)
-            .map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-        </select>
+      const otherFieldName = getOtherFieldName(fieldName);
+
+      return (
+        <div className="space-y-3">
+          <select
+            value={String(value ?? "")}
+            required={field.isRequired}
+            onChange={(event) =>
+              onChange(fieldName, event.target.value)
+            }
+            className={getFieldClass(fieldName, "h-11")}
+          >
+            <option value="" disabled>
+              {placeholder || "Select"}
+            </option>
+
+            {[...(field.options ?? [])]
+              .sort((a, b) => a.displayOrder - b.displayOrder)
+              .map((option) => (
+                <option
+                  key={option.value}
+                  value={option.value}
+                  disabled={option.isActive === false}
+                >
+                  {option.label}
+                </option>
+              ))}
+          </select>
+
+          {showOtherInput && (
+            <input
+              type="text"
+              value={String(values[otherFieldName] ?? "")}
+              placeholder={`Please specify ${field.label}`}
+              onChange={(event) =>
+                onChange(otherFieldName, event.target.value)
+              }
+              className={getFieldClass(otherFieldName, "h-11")}
+            />
+          )}
+        </div>
       );
     }
 
@@ -504,16 +563,16 @@ const FormFields = ({
     }
 
     return (
-      <div className="w-full overflow-x-auto p-4 sm:p-6">
-        <table className="w-full min-w-[1500px] table-fixed border-collapse border border-gray-300">
+      <div className="w-full min-w-0 px-0 py-4">
+        <table className="w-full table-fixed border-collapse border border-gray-300">
           <colgroup>
-            <col style={{ width: "40%" }} />
+            <col style={{ width: "30%" }} />
 
             {technologyVariants.map((variant) => (
               <col
                 key={variant.id}
                 style={{
-                  width: `${60 / technologyVariants.length}%`,
+                  width: `${70 / technologyVariants.length}%`,
                 }}
               />
             ))}
@@ -521,7 +580,7 @@ const FormFields = ({
 
           <thead>
             <tr className="bg-gray-100">
-              <th className="border border-gray-300 px-4 py-3 text-left text-sm font-semibold">
+              <th className="border border-gray-300 px-2 py-3 text-center text-sm font-semibold whitespace-normal break-words">
               </th>
 
               {technologyVariants.map((variant) => (
@@ -538,7 +597,7 @@ const FormFields = ({
           <tbody>
             {technologyFields.map((field) => (
               <tr key={field.id}>
-                <td className="border border-gray-300 px-4 py-3 text-sm font-medium text-gray-700">
+                <td className="border border-gray-300 px-2 py-3 text-sm font-medium text-gray-700 whitespace-normal break-words">
                   <span title={field.label}>
                     {getShortLabel(field)}
                   </span>
@@ -656,6 +715,13 @@ const FormFields = ({
 
   return (
     <>
+
+     {/* Weighment Details Table - FIRST */}
+    {weighmentFields.length > 0 && (
+      <div className="w-full">
+        {renderWeighmentTable()}
+      </div>
+    )}
       {/* Normal fields */}
       <div className="grid grid-cols-1 gap-x-6 gap-y-7 p-4 sm:p-6 md:grid-cols-2">
         {normalFields.map((field) => (
@@ -664,7 +730,8 @@ const FormFields = ({
               className={
                 field.type === "heading" ||
                   field.type === "subheading" ||
-                  field.type === "textarea"
+                  field.type === "textarea" ||
+                  field.name === "co2ReducingTechnologiesAvailable"
                   ? "md:col-span-2"
                   : ""
               }
@@ -737,24 +804,12 @@ const FormFields = ({
                 )}
 
               {renderField(field)}
+              {field.name === "co2ReducingTechnologiesAvailable" &&
+                renderTechnologyTable()}
             </div>
           </Fragment>
         ))}
       </div>
-
-      {/* Technology Details Table */}
-      {technologyFields.length > 0 && (
-        <div className="w-full">
-          {renderTechnologyTable()}
-        </div>
-      )}
-
-      {/* Weighment Details Table */}
-      {weighmentFields.length > 0 && (
-        <div className="w-full">
-          {renderWeighmentTable()}
-        </div>
-      )}
 
       {/* Image popup */}
       {selectedImages && (
