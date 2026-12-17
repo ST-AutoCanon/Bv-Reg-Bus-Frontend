@@ -293,9 +293,9 @@ const FormFields = ({
             }}
             className={getFieldClass(field.name, "h-11")}
           >
-            <option value="" disabled>
-              {placeholder || "Select an option"}
-            </option>
+            {/* <option value="" disabled> */}
+              {/* {placeholder || "Select an option"} */}
+            {/* </option> */}
 
             {[...(field.options ?? [])]
               .sort((a, b) => a.displayOrder - b.displayOrder)
@@ -479,9 +479,9 @@ const FormFields = ({
             }
             className={getFieldClass(fieldName, "h-11")}
           >
-            <option value="" disabled>
+            {/* <option value="" disabled>
               {placeholder || "Select"}
-            </option>
+            </option> */}
 
             {[...(field.options ?? [])]
               .sort((a, b) => a.displayOrder - b.displayOrder)
