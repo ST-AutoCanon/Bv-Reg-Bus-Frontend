@@ -1192,13 +1192,30 @@ const Details = ({
 
     const subCategoryId = currentSubCategory.id;
 
-    setFormValues((previous) => ({
-      ...previous,
-      [subCategoryId]: {
-        ...(previous[subCategoryId] || {}),
-        [name]: value,
-      },
-    }));
+    setFormValues((previous) => {
+  const existingValues = previous[subCategoryId] || {};
+
+  const updatedValues: SubCategoryValues = {
+    ...existingValues,
+    [name]: value,
+  };
+
+  // When Passenger is selected, default Load Body to Fitted.
+  if (
+    subCategoryId === "vbd-1" &&
+    name === "usage" &&
+    value === "passenger"
+  ) {
+    if (!updatedValues.loadBody) {
+      updatedValues.loadBody = "fitted";
+    }
+  }
+
+  return {
+    ...previous,
+    [subCategoryId]: updatedValues,
+  };
+});
 
     // Clear the error when the user corrects the field.
     setFieldErrors((previous) => {
@@ -1874,11 +1891,13 @@ const Details = ({
                   {/* FORM TITLE */}
 
                   <div className="border-b border-[#e5e7eb] px-6 py-6 sm:px-8">
-                      <h2 className="text-xl font-semibold text-[#173b63]">
-                        {currentSubCategory?.categoryId === manufacturerPlantCategory?.id
-                          ? "Manufacturer Plant Details"
-                          : "Manufacturer Details"}
-                      </h2>
+                    <h2 className="text-xl font-semibold text-[#173b63]">
+                      {categories.find(
+                        (category) =>
+                          category.id ===
+                          (currentSubCategory?.categoryId ?? currentCategory?.id)
+                      )?.name || currentCategory?.name || ""}
+                    </h2>
                   </div>
 
                   {/* DYNAMIC FIELDS */}
