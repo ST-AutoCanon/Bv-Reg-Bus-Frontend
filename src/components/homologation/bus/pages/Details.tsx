@@ -9,6 +9,7 @@ import FormActions from "../components/FormAction";
 import Busimage from "../../../../assets/images/Busimage1.png";
 import ApproveSuccess from "../../../Auth/approveSuccess";
 import SealSignDetails from "../components/SealSignDetails";
+import Abbreviation from "../components/Abbrevation";
 
 import {
   type FormValues,
@@ -47,6 +48,14 @@ interface RegisteredUserDetails {
   mobile?: string;
   mobileNumber?: string;
   alternateContact?: string;
+
+  businessName?: string;
+  address1?: string;
+  zipCode?: string;
+  profileAddress?: string | {
+    address1?: string;
+    zipCode?: string;
+  };
 
   [key: string]: unknown;
 }
@@ -341,6 +350,12 @@ const getRegisteredValue = (
       "contactPersonName",
       "fullName",
     ],
+
+    manufacturer: [
+      "nameaddressmanufacture",
+      "manufacturerNameAddress",
+      "nameAndAddressOfManufacturer",
+    ],
   };
 
   const aliasLookup: Record<string, string> = {};
@@ -362,6 +377,48 @@ const getRegisteredValue = (
     aliasLookup[normalizedField];
 
   if (!group) return undefined;
+
+  // Manufacturer Name & Address
+  if (group === "manufacturer") {
+    let profileAddress = details.profileAddress;
+
+    if (typeof profileAddress === "string") {
+      try {
+        profileAddress = JSON.parse(profileAddress);
+      } catch {
+        profileAddress = undefined;
+      }
+    }
+
+    const addressDetails =
+      profileAddress && typeof profileAddress === "object"
+        ? profileAddress
+        : {};
+
+    const businessName =
+      details.businessName || "";
+
+    const address1 =
+      details.address1 ||
+      addressDetails.address1 ||
+      "";
+
+    const zipCode =
+      details.zipCode ||
+      addressDetails.zipCode ||
+      "";
+
+    const manufacturerDetails = [
+      businessName,
+      address1,
+      zipCode,
+    ]
+      .map((value) => String(value).trim())
+      .filter(Boolean)
+      .join(", ");
+
+    return manufacturerDetails || undefined;
+  }
 
   // Contact person
   if (group === "contactperson") {
@@ -692,6 +749,7 @@ const Details = ({
             "[REGISTERED USER DETAILS]",
             actualDetails
           );
+
 
           setRegisteredUserDetails(
             actualDetails as RegisteredUserDetails
@@ -1193,29 +1251,29 @@ const Details = ({
     const subCategoryId = currentSubCategory.id;
 
     setFormValues((previous) => {
-  const existingValues = previous[subCategoryId] || {};
+      const existingValues = previous[subCategoryId] || {};
 
-  const updatedValues: SubCategoryValues = {
-    ...existingValues,
-    [name]: value,
-  };
+      const updatedValues: SubCategoryValues = {
+        ...existingValues,
+        [name]: value,
+      };
 
-  // When Passenger is selected, default Load Body to Fitted.
-  if (
-    subCategoryId === "vbd-1" &&
-    name === "usage" &&
-    value === "passenger"
-  ) {
-    if (!updatedValues.loadBody) {
-      updatedValues.loadBody = "fitted";
-    }
-  }
+      // When Passenger is selected, default Load Body to Fitted.
+      if (
+        subCategoryId === "vbd-1" &&
+        name === "usage" &&
+        value === "passenger"
+      ) {
+        if (!updatedValues.loadBody) {
+          updatedValues.loadBody = "fitted";
+        }
+      }
 
-  return {
-    ...previous,
-    [subCategoryId]: updatedValues,
-  };
-});
+      return {
+        ...previous,
+        [subCategoryId]: updatedValues,
+      };
+    });
 
     // Clear the error when the user corrects the field.
     setFieldErrors((previous) => {
@@ -1494,6 +1552,25 @@ const Details = ({
             : String(rawValue).trim();
 
         const validation = field.validation || {};
+        // Manufacturer address must always contain a valid PIN code.
+        const isManufacturerAddress =
+          normalizeFieldName(field.name) ===
+          normalizeFieldName("nameaddressmanufacture");
+
+        if (isManufacturerAddress) {
+          const hasValidPincode =
+            /(?:^|\D)[1-9]\d{5}(?!\d)/.test(value);
+
+          if (!hasValidPincode) {
+            const message =
+              "PIN code is required. Please enter a valid 6-digit PIN code.";
+
+            errors[field.name] = message;
+            errors[fieldName] = message;
+
+            return;
+          }
+        }
 
         if (
           field.isRequired &&
@@ -1552,12 +1629,20 @@ const Details = ({
           errors[fieldName] = "Enter a valid email address";
         }
       });
+
     });
+
 
     setFieldErrors(errors);
 
-    return Object.keys(errors).length === 0;
-  };
+    if (Object.keys(errors).length > 0) {
+      setError(Object.values(errors)[0]);
+      return false;
+    }
+
+    setError("");
+    return true;
+  }
 
   /*
   |--------------------------------------------------------------------------
@@ -1704,6 +1789,7 @@ const Details = ({
     variants,
     wdVariants,
     currentSubCategory,
+    manufacturerSuggestions,
     onSaved,
     saving,
     submissionId,
@@ -1763,10 +1849,7 @@ const Details = ({
       </div>
 
       {/* RIGHT CONTENT */}
-      <div
-        className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
-
-      >
+      <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         {/* BLUE VEHICLE INFORMATION HEADER */}
         <div className="flex min-h-[90px] shrink-0 flex-wrap items-center gap-8 bg-[#205F8F] px-8 py-5 text-white">
           <div className="h-[70px] w-[70px] shrink-0 overflow-hidden rounded-full border-4 border-yellow-400 bg-white">
@@ -1843,6 +1926,23 @@ const Details = ({
           ref={mainContentRef}
           className="min-h-0 w-full flex-1 overflow-x-hidden overflow-y-auto"
         >
+          {currentCategory?.code !== "SEAL_SIGN_DETAILS" &&
+            currentCategory?.code !== "ABBREVIATIONS" && (
+              <div className="sticky top-0 z-[100] w-full bg-white px-5 shadow-sm">
+                {loadingSubCategories ? (
+                  <div className="py-4 text-sm text-slate-500">
+                    Loading subcategories...
+                  </div>
+                ) : (
+                  <SubCategories
+                    categories={subCategories}
+                    selectedCategory={selectedSubCategory}
+                    values={formValues}
+                    onCategoryChange={handleSubCategoryChange}
+                  />
+                )}
+              </div>
+            )}
           <div className="w-full px-5 pb-8 pt-6">
             {/* DEBUG INFORMATION */}
 
@@ -1868,11 +1968,13 @@ const Details = ({
                 token={token}
                 apiUrl={API_URL}
               />
+            ) : currentCategory?.code === "ABBREVIATIONS" ? (
+              <Abbreviation token={token} apiUrl={API_URL} />
             ) : (
               <>
                 {/* SUBCATEGORY TABS */}
 
-                {loadingSubCategories ? (
+                {/* {loadingSubCategories ? (
                   <div className="px-4 py-4 text-sm text-slate-500">
                     Loading subcategories...
                   </div>
@@ -1883,7 +1985,7 @@ const Details = ({
                     values={formValues}
                     onCategoryChange={handleSubCategoryChange}
                   />
-                )}
+                )} */}
 
                 {/* FORM CARD */}
 
@@ -1895,8 +1997,11 @@ const Details = ({
                       {categories.find(
                         (category) =>
                           category.id ===
-                          (currentSubCategory?.categoryId ?? currentCategory?.id)
-                      )?.name || currentCategory?.name || ""}
+                          (currentSubCategory?.categoryId ??
+                            currentCategory?.id),
+                      )?.name ||
+                        currentCategory?.name ||
+                        ""}
                     </h2>
                   </div>
 

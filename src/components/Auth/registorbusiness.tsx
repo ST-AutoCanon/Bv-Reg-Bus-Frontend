@@ -136,10 +136,7 @@ const Register: FC = () => {
 
     formdata.append("profileAddress", JSON.stringify(profileAddress));
 
-    // Add one vehicle image
-    if (values.vehicleImage?.length > 0) {
-      formdata.append("vehicleImage", values.vehicleImage[0]);
-    }
+   
 
     userLogin(formdata);
   };
@@ -268,39 +265,8 @@ const Register: FC = () => {
                       border={"1px solid #D9D9D9"}
                       {...register("typeOfBusiness")}
                     >
-                      <option value="Company">Company</option>
-
-                      <option value="Corporation">Corporation</option>
-                      <option value="Cooperative">Cooperative</option>
-                      <option value="Franchise">Franchise</option>
-
-                      <option value="Individual consulting firm">
-                        Individual consulting firm
-                      </option>
-                      <option value="Joint venture">Joint venture</option>
-                      <option value="Kommanditgesellschaft">
-                        Kommanditgesellschaft
-                      </option>
-                      <option value="Large business">Large business</option>
-                      <option value="LLP">LLP</option>
-                      <option value="Limited Liability Company">
-                        Limited Liability Company
-                      </option>
-                      <option value="Limited Company">Limited Company</option>
-                      <option value="Manufactures">Manufactures</option>
-                      <option value="Nonprofit">Nonprofit</option>
-                      <option value="Other business structures">
-                        Other business structures
-                      </option>
-                      <option value="Partnership">Partnership</option>
-                      <option value="Public  benefit corporation">
-                        Public  benefit corporation
-                      </option>
-                      <option value="Sole proprietorship">
-                        Sole proprietorship
-                      </option>
-                      <option value="S corporation">S corporation</option>
-                      <option value="Small Industry">Small Industry</option>
+                      <option value="Vehicle Manufacturer">Vehicle Manufacturer</option>
+                      <option value="Engineering Service">Engineering Service</option>
                     </Select>
                     <FormHelperText color="red">
                       <>
@@ -601,56 +567,7 @@ const Register: FC = () => {
                     />
                   </FormControl>
                 </Flex>
-                <Flex gap="8" mt="30px">
-                  <FormControl>
-                    <FormLabel fontWeight="700" fontSize="14px">
-                      Vehicle Image 
-                    </FormLabel>
-
-                      <Input
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        bg="#fff"
-                        height="48px"
-                        width="100%"
-                        fontSize="15px"
-                        display="flex"
-                        alignItems="center"
-                        pt="6px"
-                        sx={{
-                          "::file-selector-button": {
-                            height: "34px",
-                            marginTop: "0px",
-                            marginRight: "12px",
-                            padding: "0px 16px",
-                            border: "1px solid #CBD5E0",
-                            borderRadius: "5px",
-                            backgroundColor: "#EDF2F7",
-                            cursor: "pointer",
-                            fontSize: "14px",
-                          },
-                        }}
-                        {...register("vehicleImage", {
-                          
-                          validate: {
-                            fileType: (files: FileList) =>
-                              !files.length ||
-                              ["image/jpeg", "image/png", "image/webp"].includes(files[0].type) ||
-                              "Only JPG, PNG, and WEBP images are allowed",
-
-                            fileSize: (files: FileList) =>
-                              !files.length ||
-                              files[0].size <= 5 * 1024 * 1024 ||
-                              "Image must be less than 5 MB",
-                          },
-                        })}
-                      />
-
-                    <FormHelperText color="red">
-                      {errors.vehicleImage?.message as string}
-                    </FormHelperText>
-                  </FormControl>
-                </Flex>
+               
                 <Flex
                   gap="8"
                   m={"40px 0px"}
