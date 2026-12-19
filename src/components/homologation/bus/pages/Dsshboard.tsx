@@ -6,6 +6,7 @@ import TableDocuments from "../components/TableDocuments";
 import { EditIcon } from "@chakra-ui/icons";
 import BusDocumentCards from
   "../components/BusDocumentCards";
+import PieChart from "../components/PieChart";
 
 interface RequestInfo {
   vehicleType?: string;
@@ -115,7 +116,9 @@ const Dashboard = () => {
     useState<string | undefined>(undefined);
 
   const [documentsRefreshKey, setDocumentsRefreshKey] = useState(0);
-
+const [showDocuments, setShowDocuments] = useState(false);
+  
+  
   const [error, setError] = useState("");
   const selectedSubmission =
   submissions.find(
@@ -214,6 +217,12 @@ setSubmissions(result);
     }
   }, [token]);
 
+
+
+  useEffect(() => {
+  setShowDocuments(false);
+  }, [selectedRequestId]);
+  
   // Initial dashboard loading
   useEffect(() => {
     let cancelled = false;
@@ -515,25 +524,19 @@ setSubmissions(result);
                     >
                       No requests yet
                     </div>
-
                     Start a new vehicle request to begin your submission.
                   </td>
                 </tr>
               ) : (
                 submissions.map((submission, index) => {
-                  const isSelected =
-                    editingSubmissionId === submission._id;
-
-                  
+                  const isSelected = editingSubmissionId === submission._id;
 
                   return (
                     <tr
                       key={submission._id}
                       style={{
                         height: "76px",
-                        backgroundColor: isSelected
-                          ? "#f8fbff"
-                          : "#ffffff",
+                        backgroundColor: isSelected ? "#f8fbff" : "#ffffff",
                         borderBottom: "1px solid #e8edf3",
                         transition: "background-color 0.2s",
                       }}
@@ -541,8 +544,9 @@ setSubmissions(result);
                         e.currentTarget.style.backgroundColor = "#f8fbff";
                       }}
                       onMouseLeave={(e) => {
-                        e.currentTarget.style.backgroundColor =
-                          isSelected ? "#f8fbff" : "#ffffff";
+                        e.currentTarget.style.backgroundColor = isSelected
+                          ? "#f8fbff"
+                          : "#ffffff";
                       }}
                     >
                       {/* Status Indicator */}
@@ -636,8 +640,6 @@ setSubmissions(result);
                         {submission.requestInfo?.category || "-"}
                       </td>
 
-                      
-
                       {/* Created */}
 
                       <td
@@ -685,7 +687,6 @@ setSubmissions(result);
                         >
                           {/* Edit / Open */}
 
-
                           <button
                             type="button"
                             title="Edit request"
@@ -704,8 +705,6 @@ setSubmissions(result);
                           >
                             <EditIcon w={5} h={5} />
                           </button>
-
-                          
                         </div>
                       </td>
                     </tr>
@@ -759,19 +758,64 @@ setSubmissions(result);
 
         {/* Bus Document Cards */}
 
-{selectedSubmission && (
-  <section
-    style={{
-      marginTop: "40px",
-      width: "100%",
-    }}
-    key={selectedSubmission._id}
-  >
-    <BusDocumentCards
-      submissionId={selectedSubmission._id}
-    />
-  </section>
-)}
+        {/* {selectedSubmission && (
+          <section
+            style={{
+              marginTop: "40px",
+              width: "100%",
+            }}
+            key={selectedSubmission._id}
+          >
+          
+            <PieChart submissionId={selectedSubmission._id} />
+
+            <BusDocumentCards submissionId={selectedSubmission._id} />
+          </section>
+        )} */}
+
+        {selectedSubmission && (
+          <section
+            style={{
+              marginTop: "40px",
+              width: "100%",
+            }}
+            key={selectedSubmission._id}
+          >
+            {/* Show / Hide only the overall pie chart */}
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                padding: "20px",
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => setShowDocuments((previous) => !previous)}
+                style={{
+                  backgroundColor: "#80bf20",
+                  color: "#ffffff",
+                  padding: "14px 28px",
+                  border: "none",
+                  borderRadius: "8px",
+                  cursor: "pointer",
+                  fontSize: "15px",
+                  fontWeight: 600,
+                }}
+              >
+                {showDocuments ? "Hide Chart" : "View Overall Progress"}
+              </button>
+            </div>
+
+            {/* Big pie chart - shown only when requested */}
+            {showDocuments && (
+              <PieChart submissionId={selectedSubmission._id} />
+            )}
+
+            {/* Document cards - always displayed normally */}
+            <BusDocumentCards submissionId={selectedSubmission._id} />
+          </section>
+        )}
       </main>
 
       {/* New Request Modal */}

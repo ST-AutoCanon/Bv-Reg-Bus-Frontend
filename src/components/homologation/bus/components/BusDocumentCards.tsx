@@ -1,417 +1,11 @@
-
-// import React, { useEffect, useState, useCallback } from "react";
-// import generateForm2 from "../../generator/form2Generator";
-// import generateForm3 from "../../generator/form3Generator";
-// interface BusDocumentCardsProps {
-//   submissionId: string;
-//   progressByForm?: Record<string, number>;
-// }
-
-// const BUS_FORMS = [
-//   { id: "form2", name: "Form 2" },
-//   { id: "form3", name: "Form 3" },
-//   { id: "form5", name: "Form 5" },
-//   { id: "form6", name: "Form 6" },
-//   { id: "form7c", name: "Form 7C" },
-//   { id: "form8", name: "Form 8" },
-//   { id: "form11", name: "Form 11" },
-//   { id: "form13", name: "Form 13" },
-//   { id: "form22p2", name: "Form 22 P2" },
-//   { id: "form22p1", name: "Form 22 P1" },
-//   { id: "t22b", name: "T22B" },
-//   { id: "t22c", name: "T22C" },
-//   { id: "t22d", name: "T22D" },
-// ];
-// const API_URL = (process.env.REACT_APP_BASE_URL || "").replace(/\/+$/, "");
-
-// const getAuthToken = (): string => {
-//   try {
-//     const persistedRoot = localStorage.getItem("persist:root");
-
-//     if (!persistedRoot) return "";
-
-//     const root = JSON.parse(persistedRoot);
-//     const loginCredential = JSON.parse(
-//       root.loginCredential || "{}"
-//     );
-
-//     return (
-//       loginCredential.token ||
-//       loginCredential.accessToken ||
-//       ""
-//     );
-//   } catch (error) {
-//     console.error("Unable to read authentication token:", error);
-//     return "";
-//   }
-// };
-// const FORM_TABLE_MAP: Record<string, string> = {
-//   form2: "T2",
-//   form3: "T3",
-//   form5: "T5",
-//   form6: "T6",
-//   form7c: "T7C",
-//   form8: "T8",
-//   form11: "T11",
-//   form13: "T13",
-//   form22p2: "T22",
-//   form22p1: "T22P1",
-//   t22b: "T22B",
-//   t22c: "T22C",
-//   t22d: "T22D",
-// };
-
-// const BusDocumentCards: React.FC<BusDocumentCardsProps> = ({
-//   submissionId,
-// }) => {
-//   const [progressByForm, setProgressByForm] = useState<
-//     Record<string, number>
-//   >({});
-
-//   const fetchFormProgress = useCallback(async () => {
-//     if (!submissionId) return;
-
-//     try {
-//       const token = getAuthToken();
-
-//       if (!token) {
-//         console.error("Authentication token is missing");
-//         return;
-//       }
-
-//       const response = await fetch(
-//         `${API_URL}/bus/submissions/${submissionId}`,
-//         {
-//           method: "GET",
-//           headers: {
-//             Authorization: `Bearer ${token}`,
-//             "Content-Type": "application/json",
-//           },
-//         }
-//       );
-
-//       const result = await response.json();
-
-//       if (!response.ok) {
-//         throw new Error(
-//           result.message || "Failed to fetch completion percentage"
-//         );
-//       }
-
-//       const submission = result.data?.data ?? result.data;
-//       const tables = submission?.tables || {};
-
-//       const updatedProgress: Record<string, number> = {};
-
-//       Object.entries(FORM_TABLE_MAP).forEach(([formId, tableKey]) => {
-//         updatedProgress[formId] = Math.max(
-//           0,
-//           Math.min(
-//             100,
-//             Number(tables[tableKey]?.completionPercentage ?? 0)
-//           )
-//         );
-//       });
-
-//       setProgressByForm(updatedProgress);
-
-//       console.log("Updated form progress:", updatedProgress);
-//     } catch (error) {
-//       console.error("Error fetching form progress:", error);
-//     }
-//   }, [submissionId]);
-
-//   useEffect(() => {
-//     void fetchFormProgress();
-//   }, [fetchFormProgress]);
-
-//   useEffect(() => {
-//     window.addEventListener("focus", fetchFormProgress);
-
-//     return () => {
-//       window.removeEventListener("focus", fetchFormProgress);
-//     };
-//   }, [fetchFormProgress]);
-
-//   return (
-//     <section style={{ marginTop: "65px", width: "100%" }}>
-
-
-//       <div
-//         style={{
-//           display: "grid",
-//           gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))",
-//           gap: "30px 18px",
-//         }}
-//       >
-//         {BUS_FORMS.map((form) => {
-//           const progress = Math.max(
-//             0,
-//             Math.min(100, progressByForm[form.id] ?? 0)
-//           );
-
-//           const handleDownload = async (form: (typeof BUS_FORMS)[number]) => {
-//             if (form.id !== "form2" && form.id !== "form3") return;
-
-//             try {
-//               const token = getAuthToken();
-
-//               if (!token) {
-//                 alert("Authentication required. Please sign in again.");
-//                 return;
-//               }
-
-//               if (!submissionId) {
-//                 alert("Submission ID is missing.");
-//                 return;
-//               }
-
-//               // Select API endpoint according to the form
-//               const tableNumber = form.id === "form2" ? "table2" : "table3";
-//               const url = `${API_URL}/bus/${tableNumber}/${submissionId}`;
-
-//               console.log("Downloading:", form.name);
-//               console.log("API URL:", url);
-
-//               const response = await fetch(url, {
-//                 method: "GET",
-//                 headers: {
-//                   Authorization: `Bearer ${token}`,
-//                   "Content-Type": "application/json",
-//                 },
-//               });
-
-//               const responseText = await response.text();
-
-//               let result;
-
-//               try {
-//                 result = JSON.parse(responseText);
-//               } catch {
-//                 throw new Error("Backend returned an invalid JSON response.");
-//               }
-
-//               let formData: Record<string, any> = {};
-
-//               if (response.ok) {
-//                 const fetchedData = result.data?.data ?? result.data;
-
-//                 if (
-//                   fetchedData &&
-//                   typeof fetchedData === "object" &&
-//                   !Array.isArray(fetchedData)
-//                 ) {
-//                   formData = fetchedData;
-//                 }
-//               } else if (form.id === "form3" && response.status === 404) {
-//                 console.warn(
-//                   "Table 3 record not found. Generating blank Form 3 template."
-//                 );
-
-//                 formData = {};
-//               } else {
-//                 throw new Error(
-//                   result.message || `API failed: ${response.status}`
-//                 );
-//               }
-
-//               console.log("========== FORM 2 DOWNLOAD DEBUG ==========");
-
-//               console.log(
-//                 "Complete API response:",
-//                 JSON.stringify(result, null, 2)
-//               );
-
-//               console.log(
-//                 "Data passed to generator:",
-//                 JSON.stringify(formData, null, 2)
-//               );
-
-//               console.log("Technology fields:", {
-//                 regenerativeBraking:
-//                   formData?.["vbd-1"]?.regenerativeBraking,
-
-//                 startStopSystem:
-//                   formData?.["vbd-1"]?.startStopSystem,
-
-//                 tyrePressureMonitoringSystem:
-//                   formData?.["vbd-1"]?.tyrePressureMonitoringSystem,
-
-//                 sixOrMoreSpeedTransmission:
-//                   formData?.["vbd-1"]?.sixOrMoreSpeedTransmission,
-
-//                 anyOtherTechnology:
-//                   formData?.["vbd-1"]?.anyOtherTechnology,
-//               });
-
-//               console.log("Available top-level keys:", Object.keys(formData || {}));
-
-//               console.log("===========================================");
-
-//               // Generate the selected document
-//               // Generate the selected document using backend data
-//               if (form.id === "form2") {
-//                 await generateForm2(formData, submissionId);
-//               } else if (form.id === "form3") {
-//                 await generateForm3(formData, submissionId);
-//               }
-
-//               console.log(`${form.name} download triggered`);
-
-//             } catch (error) {
-//               console.error(`${form.name} download failed:`, error);
-
-//               alert(
-//                 error instanceof Error
-//                   ? error.message
-//                   : `Unable to generate ${form.name}. Please try again.`
-//               );
-//             }
-//           };
-
-//           return (
-//             <div
-//               key={form.id}
-//               style={{
-//                 position: "relative",
-//                 minWidth: 0,
-//               }}
-//             >
-//               <h3
-//                 style={{
-//                   textAlign: "center",
-//                   fontSize: "16px",
-//                   fontWeight: 700,
-//                   color: "#111827",
-//                   marginBottom: "12px",
-//                 }}
-//               >
-//                 {form.name}
-//               </h3>
-
-//               <div
-//                 style={{
-//                   position: "relative",
-//                   height: "100px",
-//                   borderRadius: "10px",
-//                   backgroundColor: "#dedede",
-//                   display: "flex",
-//                   alignItems: "center",
-//                   justifyContent: "center",
-//                   overflow: "visible",
-//                 }}
-//               >
-
-//                 <div
-//                   style={{
-//                     position: "absolute",
-//                     inset: "8px",
-//                     display: "flex",
-//                     gap: "5px",
-//                     overflow: "hidden",
-//                   }}
-//                 >
-//                   {Array.from({ length: 10 }).map((_, index) => (
-//                     <div
-//                       key={index}
-//                       style={{
-//                         flex: 1,
-//                         backgroundColor:
-//                           progress === 0
-//                             ? "#d1d5db"
-//                             : progress === 100
-//                               ? "#80bf20"
-//                               : "#08718a",
-//                         transition: "background-color 0.3s ease",
-//                       }}
-//                     />
-//                   ))}
-//                 </div>
-
-
-//                 <span
-//                   style={{
-//                     position: "relative",
-//                     fontSize: "20px",
-//                     fontWeight: 500,
-//                     color: "#111111",
-//                   }}
-//                 >
-//                   {progress} %
-//                 </span>
-
-
-
-//                 <button
-//                   type="button"
-//                   disabled={form.id !== "form2" && form.id !== "form3"}
-//                   onClick={() => void handleDownload(form)}
-//                   title={
-//                     form.id === "form2"
-//                       ? "Download Form 2"
-//                       : "Coming soon"
-//                   }
-//                   style={{
-//                     position: "absolute",
-//                     top: "-12px",
-//                     left: "-7px",
-//                     width: "34px",
-//                     height: "34px",
-//                     borderRadius: "50%",
-//                     border: "3px solid white",
-//                     backgroundColor:
-//                       form.id === "form2" || form.id === "form3"
-//                         ? "#f47721"
-//                         : "#cccccc",
-//                     color: "#ffffff",
-//                     fontSize: "19px",
-//                     cursor:
-//                       form.id === "form2" || form.id === "form3"
-//                         ? "pointer"
-//                         : "not-allowed",
-//                   }}
-//                 >
-//                   �
-//                 </button>
-//               </div>
-
-//               {/* <div
-//                 style={{
-//                   marginTop: "18px",
-//                   fontSize: "14px",
-//                   fontWeight: 600,
-//                   color: "#111827",
-//                   textAlign: "center",
-//                 }}
-//               >
-//                 {progress === 100
-//                   ? "Document Ready"
-//                   : "Document Progress"}
-//               </div> */}
-
-
-//             </div>
-//           );
-//         })}
-//       </div>
-//     </section>
-//   );
-// };
-
-// export default BusDocumentCards;
-
-
-
-import { tr } from "date-fns/locale";
 import React, { useEffect, useState, useCallback } from "react";
 
 interface BusDocumentCardsProps {
   submissionId: string;
-  progressByForm?: Record<string, number>;
 }
 
 /* -------------------------------------------------------------------------- */
-/* DOCUMENT CONFIGURATION                                                      */
+/* DOCUMENT CONFIGURATION                                                     */
 /* -------------------------------------------------------------------------- */
 
 interface BusForm {
@@ -601,7 +195,7 @@ const getApiErrorMessage = async (response: Response): Promise<string> => {
 };
 
 /* -------------------------------------------------------------------------- */
-/* GET DOWNLOAD FILENAME FROM RESPONSE                                         */
+/* GET DOWNLOAD FILENAME                                                      */
 /* -------------------------------------------------------------------------- */
 
 const getDownloadFilename = (
@@ -613,14 +207,6 @@ const getDownloadFilename = (
   if (!disposition) {
     return fallbackFilename;
   }
-
-  /*
-   * Supports:
-   *
-   * filename="Table 2.docx"
-   *
-   * filename*=UTF-8''Table%202.docx
-   */
 
   const encodedFilenameMatch = disposition.match(/filename\*=UTF-8''([^;]+)/i);
 
@@ -663,7 +249,85 @@ const downloadBlob = (blob: Blob, fileName: string): void => {
 };
 
 /* -------------------------------------------------------------------------- */
-/* COMPONENT                                                                  */
+/* PIE CHART COLORS                                                           */
+/* -------------------------------------------------------------------------- */
+
+const getProgressColor = (progress: number): string => {
+  if (progress === 100) return "#16A34A";
+  if (progress === 0) return "#EF4444";
+  return "#F59E0B";
+};
+
+const getRemainingColor = (progress: number): string => {
+  if (progress === 0) return "#FEE2E2";
+  return "#E5E7EB";
+};
+
+/* -------------------------------------------------------------------------- */
+/* PIE CHART COMPONENT                                                        */
+/* -------------------------------------------------------------------------- */
+
+interface ProgressPieChartProps {
+  progress: number;
+}
+
+const ProgressPieChart: React.FC<ProgressPieChartProps> = ({ progress }) => {
+  const safeProgress = Math.max(0, Math.min(100, progress));
+
+  const progressColor = getProgressColor(safeProgress);
+  const remainingColor = getRemainingColor(safeProgress);
+
+  const fillAngle = safeProgress * 3.6;
+
+  return (
+    <div
+      role="img"
+      aria-label={`Completion ${safeProgress}%`}
+      style={{
+        width: "108px",
+        height: "108px",
+        borderRadius: "50%",
+        background: `conic-gradient(
+          ${progressColor} 0deg ${fillAngle}deg,
+          ${remainingColor} ${fillAngle}deg 360deg
+        )`,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        position: "relative",
+        transition: "background 0.5s ease",
+        flexShrink: 0,
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          inset: "6px",
+          borderRadius: "50%",
+          background: "#FFFFFF",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <span
+          style={{
+            fontSize: "24px",
+            fontWeight: 700,
+            color: "#1E293B",
+            letterSpacing: "-0.8px",
+            fontVariantNumeric: "tabular-nums",
+          }}
+        >
+          {safeProgress}%
+        </span>
+      </div>
+    </div>
+  );
+};
+
+/* -------------------------------------------------------------------------- */
+/* MAIN COMPONENT                                                             */
 /* -------------------------------------------------------------------------- */
 
 const BusDocumentCards: React.FC<BusDocumentCardsProps> = ({
@@ -714,15 +378,16 @@ const BusDocumentCards: React.FC<BusDocumentCardsProps> = ({
       }
 
       const submission = result.data?.data ?? result.data;
-
       const tables = submission?.tables || {};
 
       const updatedProgress: Record<string, number> = {};
 
       Object.entries(FORM_TABLE_MAP).forEach(([formId, tableKey]) => {
+        const percentage = Number(tables[tableKey]?.completionPercentage ?? 0);
+
         updatedProgress[formId] = Math.max(
           0,
-          Math.min(100, Number(tables[tableKey]?.completionPercentage ?? 0)),
+          Math.min(100, Number.isFinite(percentage) ? percentage : 0),
         );
       });
 
@@ -743,7 +408,7 @@ const BusDocumentCards: React.FC<BusDocumentCardsProps> = ({
   }, [fetchFormProgress]);
 
   /* ------------------------------------------------------------------------ */
-  /* REFRESH PROGRESS WHEN WINDOW GETS FOCUS                                  */
+  /* REFRESH WHEN WINDOW GETS FOCUS                                           */
   /* ------------------------------------------------------------------------ */
 
   useEffect(() => {
@@ -782,14 +447,6 @@ const BusDocumentCards: React.FC<BusDocumentCardsProps> = ({
 
       setDownloadingDocument(form.id);
 
-      /*
-       * Backend route:
-       *
-       * GET /api/bus-documents/:id/documents/:tableName
-       *
-       * Only the selected document is downloaded.
-       */
-
       const url =
         `${API_URL}/bus-documents/` +
         `${submissionId}/documents/` +
@@ -806,13 +463,8 @@ const BusDocumentCards: React.FC<BusDocumentCardsProps> = ({
 
       if (!response.ok) {
         const errorMessage = await getApiErrorMessage(response);
-
         throw new Error(errorMessage);
       }
-
-      /*
-       * Backend returns a DOCX binary.
-       */
 
       const blob = await response.blob();
 
@@ -820,15 +472,7 @@ const BusDocumentCards: React.FC<BusDocumentCardsProps> = ({
         throw new Error("The downloaded document is empty.");
       }
 
-      /*
-       * Read filename from Content-Disposition.
-       */
-
       const fileName = getDownloadFilename(response, form.fileName);
-
-      /*
-       * Trigger browser download.
-       */
 
       downloadBlob(blob, fileName);
 
@@ -854,51 +498,197 @@ const BusDocumentCards: React.FC<BusDocumentCardsProps> = ({
   /* ------------------------------------------------------------------------ */
 
   return (
-    <section
-      style={{
-        marginTop: "65px",
-        width: "100%",
-      }}
-    >
-      <h2
-        style={{
-          fontSize: "22px",
-          fontWeight: 600,
-          color: "#111827",
-          marginBottom: "28px",
-        }}
-      >
-        Table Documents
-      </h2>
+    <section className="bus-documents-section">
+      <style>
+        {`
+          .bus-documents-section {
+            width: 100%;
+            margin-top: 55px;
+            font-family: inherit;
+          }
 
-      {/* Download Error */}
+          .bus-documents-heading {
+            font-size: 23px;
+            font-weight: 700;
+            color: #172033;
+            letter-spacing: -0.6px;
+            margin: 0 0 28px;
+          }
+
+          .bus-documents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 22px;
+            align-items: stretch;
+          }
+
+          .bus-document-card {
+            min-width: 0;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 22px 16px 18px;
+            background: #FFFFFF;
+            border: 1px solid #E8ECF2;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+          }
+
+          .bus-document-card:hover {
+            transform: translateY(-4px);
+            border-color: #F5C49F;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.075);
+          }
+
+          .bus-document-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1E293B;
+            text-align: center;
+            margin: 0 0 22px;
+            letter-spacing: -0.2px;
+          }
+
+          .bus-document-chart-container {
+            position: relative;
+            width: 138px;
+            height: 138px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #F8FAFC;
+            border: 1px solid #EEF1F5;
+            border-radius: 15px;
+          }
+
+          .bus-document-download {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 3px solid #FFFFFF;
+            background: #F47721;
+            color: #FFFFFF;
+            font-size: 21px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            box-shadow: 0 3px 9px rgba(244, 119, 33, 0.28);
+            transition: background 0.2s ease, transform 0.2s ease;
+            z-index: 2;
+          }
+
+          .bus-document-download:hover:not(:disabled) {
+            background: #E45F0B;
+            transform: scale(1.08);
+          }
+
+          .bus-document-download:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+          }
+
+          .bus-document-download:focus-visible {
+            outline: 3px solid rgba(244, 119, 33, 0.3);
+            outline-offset: 3px;
+          }
+
+          .bus-document-status {
+            margin-top: 15px;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+            padding: 6px 13px;
+            border-radius: 30px;
+          }
+
+          .bus-document-error {
+            margin-bottom: 20px;
+            padding: 12px 16px;
+            border-radius: 9px;
+            background: #FEF2F2;
+            border: 1px solid #FECACA;
+            color: #B91C1C;
+            font-size: 13px;
+          }
+
+          @media (max-width: 600px) {
+            .bus-documents-section {
+              margin-top: 35px;
+            }
+
+            .bus-documents-heading {
+              font-size: 21px;
+              margin-bottom: 22px;
+            }
+
+            .bus-documents-grid {
+              grid-template-columns: repeat(2, minmax(0, 1fr));
+              gap: 14px;
+            }
+
+            .bus-document-card {
+              padding: 19px 10px 16px;
+              border-radius: 13px;
+            }
+
+            .bus-document-name {
+              font-size: 14px;
+              margin-bottom: 18px;
+            }
+
+            .bus-document-chart-container {
+              width: 125px;
+              height: 125px;
+            }
+
+            .bus-document-status {
+              font-size: 11px;
+            }
+          }
+
+          @media (max-width: 350px) {
+            .bus-document-chart-container {
+              width: 112px;
+              height: 112px;
+            }
+
+            .bus-document-card {
+              padding-left: 7px;
+              padding-right: 7px;
+            }
+          }
+
+          @media (prefers-reduced-motion: reduce) {
+            .bus-document-card,
+            .bus-document-download {
+              transition: none;
+            }
+          }
+        `}
+      </style>
+
+      {/* HEADING */}
+
+      <h2 className="bus-documents-heading">Table Documents</h2>
+
+      {/* DOWNLOAD ERROR */}
 
       {downloadError && (
-        <div
-          role="alert"
-          style={{
-            marginBottom: "20px",
-            padding: "12px 16px",
-            borderRadius: "8px",
-            backgroundColor: "#fef2f2",
-            border: "1px solid #fecaca",
-            color: "#b91c1c",
-            fontSize: "14px",
-          }}
-        >
+        <div className="bus-document-error" role="alert">
           {downloadError}
         </div>
       )}
 
-      {/* Document Cards */}
+      {/* DOCUMENT CARDS */}
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))",
-          gap: "30px 18px",
-        }}
-      >
+      <div className="bus-documents-grid">
         {BUS_FORMS.map((form) => {
           const progress = Math.max(
             0,
@@ -907,91 +697,36 @@ const BusDocumentCards: React.FC<BusDocumentCardsProps> = ({
 
           const isDownloading = downloadingDocument === form.id;
 
+          const statusColor =
+            progress === 100
+              ? "#15803D"
+              : progress === 0
+                ? "#DC2626"
+                : "#B45309";
+
+          const statusBackground =
+            progress === 100
+              ? "#DCFCE7"
+              : progress === 0
+                ? "#FEE2E2"
+                : "#FEF3C7";
 
           return (
-            <div
-              key={form.id}
-              style={{
-                position: "relative",
-                minWidth: 0,
-              }}
-            >
-              <h3
-                style={{
-                  textAlign: "center",
-                  fontSize: "16px",
-                  fontWeight: 700,
-                  color: "#111827",
-                  marginBottom: "12px",
-                }}
-              >
-                {form.name}
-              </h3>
+            <div key={form.id} className="bus-document-card">
+              {/* TABLE NAME */}
 
-              <div
-                style={{
-                  position: "relative",
-                  height: "100px",
-                  borderRadius: "10px",
-                  backgroundColor: "#dedede",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  overflow: "visible",
-                }}
-              >
-                {/* Progress Bars */}
+              <h3 className="bus-document-name">{form.name}</h3>
 
-                <div
-                  style={{
-                    position: "absolute",
-                    inset: "8px",
-                    display: "flex",
-                    gap: "5px",
-                    overflow: "hidden",
-                    borderRadius: "4px",
-                  }}
-                >
-                  {Array.from({ length: 10 }).map((_, index) => {
-                    const segmentProgress = (index + 1) * 10;
+              {/* PROGRESS CHART */}
 
-                    const isFilled = progress >= segmentProgress;
+              <div className="bus-document-chart-container">
+                <ProgressPieChart progress={progress} />
 
-                    return (
-                      <div
-                        key={index}
-                        style={{
-                          flex: 1,
-                          backgroundColor: isFilled
-                            ? progress === 100
-                              ? "#80bf20"
-                              : "#08718a"
-                            : "#d1d5db",
-                          transition: "background-color 0.3s ease",
-                        }}
-                      />
-                    );
-                  })}
-                </div>
-
-                {/* Progress Percentage */}
-
-                <span
-                  style={{
-                    position: "relative",
-                    fontSize: "20px",
-                    fontWeight: 500,
-                    color: "#111111",
-                  }}
-                >
-                  {progress} %
-                </span>
-
-
-                {/* Download Button */}
+                {/* DOWNLOAD BUTTON */}
 
                 <button
                   type="button"
+                  className="bus-document-download"
                   disabled={!form.isDownloadEnabled || isDownloading}
                   onClick={() => void handleDownload(form)}
                   title={
@@ -1000,53 +735,28 @@ const BusDocumentCards: React.FC<BusDocumentCardsProps> = ({
                       : `${form.name} download is coming soon`
                   }
                   aria-label={`Download ${form.name} Word document`}
-                  style={{
-                    position: "absolute",
-                    top: "-12px",
-                    left: "-7px",
-                    width: "34px",
-                    height: "34px",
-                    borderRadius: "50%",
-                    border: "3px solid white",
-                    backgroundColor: !form.isDownloadEnabled
-                      ? "#cccccc"
-                      : isDownloading
-                        ? "#6da719"
-                        : "#f47721",
-                    color: "#ffffff",
-                    fontSize: "19px",
-                    cursor:
-                      !form.isDownloadEnabled || isDownloading
-                        ? "not-allowed"
-                        : "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    padding: 0,
-                  }}
                 >
-                  {isDownloading ? "..." : "↓"}
+                  {isDownloading ? "..." : "�"}
                 </button>
-
               </div>
 
-              {/* Document Status */}
+              {/* DOCUMENT STATUS */}
 
-              {/* <div
+              <div
+                className="bus-document-status"
                 style={{
-                  marginTop: "12px",
-                  fontSize: "13px",
-                  fontWeight: 500,
-                  color: progress === 100 ? "#65a30d" : "#64748b",
-                  textAlign: "center",
+                  color: isDownloading ? "#2563EB" : statusColor,
+                  backgroundColor: isDownloading ? "#DBEAFE" : statusBackground,
                 }}
               >
                 {isDownloading
                   ? "Downloading..."
                   : progress === 100
                     ? "Completed"
-                    : "Progress"}
-              </div> */}
+                    : progress === 0
+                      ? "Not Started"
+                      : "In Progress"}
+              </div>
             </div>
           );
         })}

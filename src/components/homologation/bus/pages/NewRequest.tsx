@@ -185,19 +185,19 @@ const NewRequest = ({
   const [showSuccess, setShowSuccess] = useState(false);
   const [createdRequestId, setCreatedRequestId] = useState("");
   const [vehicleImage, setVehicleImage] = useState<File | null>(null);
-const [imagePreview, setImagePreview] = useState("");
+  const [imagePreview, setImagePreview] = useState("");
 
-useEffect(() => {
-  if (!vehicleImage) {
-    setImagePreview("");
-    return;
-  }
+  useEffect(() => {
+    if (!vehicleImage) {
+      setImagePreview("");
+      return;
+    }
 
-  const previewUrl = URL.createObjectURL(vehicleImage);
-  setImagePreview(previewUrl);
+    const previewUrl = URL.createObjectURL(vehicleImage);
+    setImagePreview(previewUrl);
 
-  return () => URL.revokeObjectURL(previewUrl);
-}, [vehicleImage]);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [vehicleImage]);
 
   // Handle field changes
   const handleChange = (
@@ -256,6 +256,18 @@ useEffect(() => {
       newErrors.preferredTestingAgency =
         "Preferred Testing Agency is required";
     }
+    if (vehicleImage) {
+      if (
+        !["image/jpeg", "image/png", "image/webp"].includes(
+          vehicleImage.type
+        )
+      ) {
+        newErrors.vehicleImage =
+          "Only JPG, PNG, and WEBP images are allowed";
+      } else if (vehicleImage.size > 5 * 1024 * 1024) {
+        newErrors.vehicleImage = "Image must be less than 5 MB";
+      }
+    }
 
     setErrors(newErrors);
 
@@ -311,23 +323,23 @@ useEffect(() => {
 
       const uploadData = new FormData();
 
-uploadData.append("requestInfo", JSON.stringify(formData));
+      uploadData.append("requestInfo", JSON.stringify(formData));
 
-if (vehicleImage) {
-  uploadData.append("vehicleImage", vehicleImage);
-}
+      if (vehicleImage) {
+        uploadData.append("vehicleImage", vehicleImage);
+      }
 
-const response = await fetch(
-  `${API_URL}/bus/submissions`,
-  {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: "application/json",
-    },
-    body: uploadData,
-  }
-);
+      const response = await fetch(
+        `${API_URL}/bus/submissions`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/json",
+          },
+          body: uploadData,
+        }
+      );
 
       const responseText = await response.text();
 
@@ -647,7 +659,79 @@ const response = await fetch(
 
                   {renderError("preferredTestingAgency")}
                 </div>
-                </div>
+
+                {/* Vehicle Image */}
+                <div className="min-w-0">
+  <label htmlFor="vehicleImage" className={labelClass}>
+    Vehicle Image
+  </label>
+
+  <input
+    id="vehicleImage"
+    type="file"
+    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+    disabled={loading}
+    onChange={(event) => {
+      const file = event.target.files?.[0] || null;
+
+      if (!file) {
+        setVehicleImage(null);
+        return;
+      }
+
+      const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+      ];
+
+      const maxSize = 5 * 1024 * 1024;
+
+      if (!allowedTypes.includes(file.type)) {
+        setErrors((previous) => ({
+          ...previous,
+          vehicleImage: "Only JPG, JPEG, PNG and WEBP formats are allowed.",
+        }));
+        event.target.value = "";
+        setVehicleImage(null);
+        return;
+      }
+
+      if (file.size > maxSize) {
+        setErrors((previous) => ({
+          ...previous,
+          vehicleImage: "Image size must not exceed 5 MB.",
+        }));
+        event.target.value = "";
+        setVehicleImage(null);
+        return;
+      }
+
+      setErrors((previous) => ({
+        ...previous,
+        vehicleImage: "",
+      }));
+
+      setVehicleImage(file);
+    }}
+    className={`${getInputClass()} mt-3 py-3`}
+  />
+
+  <p className="mt-2 text-xs text-gray-500">
+    Allowed formats: JPG, JPEG, PNG, WEBP. Maximum size: 5 MB.
+  </p>
+
+  {renderError("vehicleImage")}
+
+  {imagePreview && (
+    <img
+      src={imagePreview}
+      alt="Vehicle preview"
+      className="mt-3 h-24 w-32 rounded-md border border-gray-300 object-cover"
+    />
+  )}
+</div>
+              </div>
 
               {/* Footer buttons */}
               <div className="mt-[58px] flex flex-col-reverse items-center justify-end gap-4 pt-7 sm:flex-row">
