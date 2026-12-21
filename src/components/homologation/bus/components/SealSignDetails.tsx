@@ -30,11 +30,53 @@
 //   manufacturer: string;
 // };
 
+// type ConfirmationAction = "delete-image" | "delete-everything" | null;
+
+// type FormActionsProps = {
+//   onCancel: () => void;
+//   onSave: () => void;
+//   saving?: boolean;
+//   saveLabel?: string;
+// };
+
 // const emptyForm: FormValues = {
 //   documentNumber: "",
 //   name: "",
 //   designation: "",
 //   manufacturer: "",
+// };
+
+// // ======================================================
+// // FORM ACTIONS
+// // ======================================================
+
+// const FormActions = ({
+//   onCancel,
+//   onSave,
+//   saving = false,
+//   saveLabel = "Save",
+// }: FormActionsProps) => {
+//   return (
+//     <div className="flex w-full flex-row items-center gap-4 bg-white">
+//       <button
+//         type="button"
+//         onClick={onCancel}
+//         disabled={saving}
+//         className="flex h-12 flex-1 items-center justify-center rounded-lg border border-black bg-white px-6 text-base font-semibold text-black transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-500 disabled:cursor-not-allowed disabled:opacity-50"
+//       >
+//         Cancel
+//       </button>
+
+//       <button
+//         type="button"
+//         onClick={onSave}
+//         disabled={saving}
+//         className="flex h-12 flex-1 items-center justify-center rounded-lg bg-blue-600 px-6 text-base font-semibold text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+//       >
+//         {saving ? "Saving..." : saveLabel}
+//       </button>
+//     </div>
+//   );
 // };
 
 // // ======================================================
@@ -66,7 +108,9 @@
 //   const [statusMessage, setStatusMessage] = useState("");
 //   const [statusType, setStatusType] = useState<"success" | "error">("success");
 
-//   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
+//   const [confirmationAction, setConfirmationAction] =
+//     useState<ConfirmationAction>(null);
+
 //   // ======================================================
 //   // API URLS
 //   // ======================================================
@@ -92,7 +136,6 @@
 //       }
 
 //       const backendURL = baseUrl.replace(/\/api\/?$/, "");
-
 //       const cleanPath = imagePath.replace(/^\/+/, "").replace(/^api\//, "");
 
 //       return `${backendURL}/${cleanPath}`;
@@ -401,10 +444,6 @@
 //       return;
 //     }
 
-//     // ------------------------------------------
-//     // VALIDATE REQUIRED FIELDS
-//     // ------------------------------------------
-
 //     const missingFields: string[] = [];
 
 //     if (!form.documentNumber.trim()) {
@@ -443,10 +482,6 @@
 //       showValidationPopup(message);
 //       return;
 //     }
-
-//     // ------------------------------------------
-//     // SAVE DATA
-//     // ------------------------------------------
 
 //     try {
 //       setSaving(true);
@@ -512,10 +547,10 @@
 //   };
 
 //   // ======================================================
-//   // DELETE ONLY SAVED IMAGE
+//   // OPEN DELETE IMAGE CONFIRMATION
 //   // ======================================================
 
-//   const handleDelete = async () => {
+//   const handleDelete = () => {
 //     if (!token || !record?._id) {
 //       showValidationPopup("Unable to identify the record. Please refresh.");
 //       return;
@@ -523,62 +558,16 @@
 
 //     if (deleting || saving || loading || canceling) return;
 
-//     const confirmed = window.confirm(
-//       "Are you sure you want to delete only the Seal & Signature image?",
-//     );
-
-//     if (!confirmed) return;
-
-//     try {
-//       setDeleting(true);
-//       setError("");
-//       setSuccess("");
-//       setStatusMessage("");
-
-//       const url = `${baseUrl}/bus/seal-sign/${encodeURIComponent(
-//         record._id,
-//       )}/image`;
-
-//       const response = await fetch(url, {
-//         method: "DELETE",
-//         headers: {
-//           Authorization: `Bearer ${token}`,
-//           Accept: "application/json",
-//         },
-//       });
-
-//       await readResponse(response);
-
-//       setRecord((previous) => (previous ? { ...previous, image: "" } : null));
-
-//       setImage(null);
-//       setImagePreview("");
-
-//       if (fileInputRef.current) {
-//         fileInputRef.current.value = "";
-//       }
-
-//       setStatusType("success");
-//       setStatusMessage("Seal & Signature image deleted successfully.");
-//     } catch (err) {
-//       setStatusType("error");
-//       setStatusMessage(
-//         err instanceof Error ? err.message : "Unable to delete the image.",
-//       );
-//     } finally {
-//       setDeleting(false);
-//     }
+//     setConfirmationAction("delete-image");
 //   };
-
 
 //   // ======================================================
 //   // CANCEL - DELETE EVERYTHING
 //   // ======================================================
 
-//   const handleCancel = async () => {
+//   const handleCancel = () => {
 //     if (saving || deleting || loading || canceling) return;
 
-//     // No saved record: clear unsaved form values.
 //     if (!record?._id) {
 //       setForm({ ...emptyForm });
 //       setImage(null);
@@ -601,25 +590,34 @@
 //       return;
 //     }
 
-//     // Show our custom confirmation popup.
-//     setShowDeleteConfirmation(true);
+//     setConfirmationAction("delete-everything");
 //   };
 
 //   // ======================================================
-//   // CONFIRM DELETE EVERYTHING
+//   // CONFIRM DELETE ACTION
 //   // ======================================================
 
-//   const confirmDeleteEverything = async () => {
-//     if (!record?._id || !token || canceling) return;
+//   const confirmDelete = async () => {
+//     if (!record?._id || !token || !confirmationAction) return;
+
+//     const action = confirmationAction;
 
 //     try {
-//       setCanceling(true);
-//       setShowDeleteConfirmation(false);
+//       if (action === "delete-image") {
+//         setDeleting(true);
+//       } else {
+//         setCanceling(true);
+//       }
+
+//       setConfirmationAction(null);
 //       setError("");
 //       setSuccess("");
 //       setStatusMessage("");
 
-//       const url = `${baseUrl}/bus/seal-sign/${encodeURIComponent(record._id)}`;
+//       const url =
+//         action === "delete-image"
+//           ? `${baseUrl}/bus/seal-sign/${encodeURIComponent(record._id)}/image`
+//           : `${baseUrl}/bus/seal-sign/${encodeURIComponent(record._id)}`;
 
 //       const response = await fetch(url, {
 //         method: "DELETE",
@@ -631,30 +629,49 @@
 
 //       await readResponse(response);
 
-//       setRecord(null);
-//       setForm({ ...emptyForm });
-//       setImage(null);
-//       setImagePreview("");
+//       if (action === "delete-image") {
+//         setRecord((previous) => (previous ? { ...previous, image: "" } : null));
 
-//       if (fileInputRef.current) {
-//         fileInputRef.current.value = "";
+//         setImage(null);
+//         setImagePreview("");
+
+//         if (fileInputRef.current) {
+//           fileInputRef.current.value = "";
+//         }
+
+//         setStatusType("success");
+//         setStatusMessage("Seal & Signature image deleted successfully.");
+//       } else {
+//         setRecord(null);
+//         setForm({ ...emptyForm });
+//         setImage(null);
+//         setImagePreview("");
+
+//         if (fileInputRef.current) {
+//           fileInputRef.current.value = "";
+//         }
+
+//         setStatusType("success");
+//         setStatusMessage(
+//           "All Seal & Signature details and the uploaded image have been deleted successfully.",
+//         );
 //       }
-
-//       setStatusType("success");
-//       setStatusMessage(
-//         "All Seal & Signature details and the uploaded image have been deleted successfully.",
-//       );
 //     } catch (err) {
 //       setStatusType("error");
 //       setStatusMessage(
 //         err instanceof Error
 //           ? err.message
-//           : "Unable to delete all Seal & Signature details.",
+//           : action === "delete-image"
+//             ? "Unable to delete the image."
+//             : "Unable to delete all Seal & Signature details.",
 //       );
 //     } finally {
+//       setDeleting(false);
 //       setCanceling(false);
 //     }
 //   };
+
+//   const actionBusy = saving || loading || deleting || canceling;
 
 //   // ======================================================
 //   // RENDER
@@ -809,7 +826,7 @@
 //                   onChange={handleChange}
 //                   placeholder={field.placeholder}
 //                   required
-//                   disabled={loading || saving || deleting || canceling}
+//                   disabled={actionBusy}
 //                   style={{
 //                     display: "block",
 //                     visibility: "visible",
@@ -876,7 +893,7 @@
 //                 type="file"
 //                 accept="image/jpeg,image/png,image/webp"
 //                 onChange={handleImageChange}
-//                 disabled={loading || saving || deleting || canceling}
+//                 disabled={actionBusy}
 //                 style={{ display: "none" }}
 //               />
 //             </label>
@@ -912,7 +929,7 @@
 //                     <button
 //                       type="button"
 //                       onClick={handleRemoveImage}
-//                       disabled={saving || deleting || canceling}
+//                       disabled={actionBusy}
 //                       className="absolute right-2 top-2 rounded-full bg-red-600 p-1.5 text-white shadow hover:bg-red-700 disabled:opacity-50"
 //                       title="Remove selected image"
 //                     >
@@ -935,7 +952,7 @@
 //         {/* ACTION BUTTONS */}
 
 //         <div
-//           className="flex flex-wrap justify-end gap-3 border-t border-slate-200 bg-slate-50 px-6 py-4"
+//           className="flex flex-wrap items-center gap-3 border-t border-slate-200 bg-slate-50 px-6 py-4"
 //           style={{
 //             display: "flex",
 //             visibility: "visible",
@@ -948,7 +965,7 @@
 //             <button
 //               type="button"
 //               onClick={handleDelete}
-//               disabled={deleting || saving || loading || canceling}
+//               disabled={actionBusy}
 //               className="mr-auto flex items-center gap-2 rounded-lg bg-red-50 px-5 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
 //             >
 //               <Trash2 size={16} />
@@ -956,66 +973,86 @@
 //             </button>
 //           )}
 
-//           {/* CANCEL BUTTON */}
-
-//           <button
-//             type="button"
-//             onClick={handleCancel}
-//             disabled={saving || loading || deleting || canceling}
-//             className="flex items-center gap-2 rounded-lg bg-[#205F8F] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#174c75] disabled:cursor-not-allowed disabled:opacity-50"
-//             style={{
-//               display: "inline-flex",
-//               visibility: "visible",
-//               backgroundColor: "#205F8F",
-//               color: "#ffffff",
-//               padding: "10px 24px",
-//               borderRadius: "8px",
-//               cursor:
-//                 saving || loading || deleting || canceling
-//                   ? "not-allowed"
-//                   : "pointer",
-//             }}
-//           >
-//             <X size={17} />
-//             {canceling ? "Deleting..." : "Cancel"}
-//           </button>
-
-//           {/* SAVE / UPDATE BUTTON */}
-
-//           <button
-//             type="button"
-//             onClick={handleSubmit}
-//             disabled={saving || loading || deleting || canceling || loadFailed}
-//             className="flex items-center gap-2 rounded-lg bg-[#205F8F] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#174c75] disabled:cursor-not-allowed disabled:opacity-50"
-//             style={{
-//               display: "inline-flex",
-//               visibility: "visible",
-//               opacity:
-//                 saving || loading || deleting || canceling || loadFailed
-//                   ? 0.5
-//                   : 1,
-//               backgroundColor: "#205F8F",
-//               color: "#ffffff",
-//               padding: "10px 24px",
-//               borderRadius: "8px",
-//               cursor:
-//                 saving || loading || deleting || canceling || loadFailed
-//                   ? "not-allowed"
-//                   : "pointer",
-//             }}
-//           >
-//             <Plus size={17} />
-
-//             {saving
-//               ? isUpdating
-//                 ? "Updating..."
-//                 : "Saving..."
-//               : isUpdating
-//                 ? "Update Details"
-//                 : "Save Details"}
-//           </button>
+//           <div className={record ? "w-full md:ml-auto md:w-1/2" : "w-full"}>
+//             <FormActions
+//               onCancel={handleCancel}
+//               onSave={handleSubmit}
+//               saving={actionBusy || loadFailed}
+//               saveLabel={
+//                 saving
+//                   ? isUpdating
+//                     ? "Updating..."
+//                     : "Saving..."
+//                   : isUpdating
+//                     ? "Update Details"
+//                     : "Save Details"
+//               }
+//             />
+//           </div>
 //         </div>
 //       </div>
+
+//       {/* DELETE CONFIRMATION MODAL */}
+
+//       {confirmationAction && (
+//         <div
+//           className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-4"
+//           onClick={() => setConfirmationAction(null)}
+//         >
+//           <div
+//             className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+//             onClick={(event) => event.stopPropagation()}
+//           >
+//             {/* HEADER */}
+//             <div className="mb-4 flex items-center gap-3">
+//               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red-100">
+//                 <Trash2 size={22} className="text-red-600" />
+//               </div>
+
+//               <h3 className="text-lg font-semibold text-slate-800">
+//                 {confirmationAction === "delete-everything"
+//                   ? "Delete All Details?"
+//                   : "Delete Image?"}
+//               </h3>
+//             </div>
+
+//             {/* MESSAGE */}
+//             <p className="mb-2 text-sm leading-6 text-slate-600">
+//               {confirmationAction === "delete-everything"
+//                 ? "Permanently delete all Seal & Signature details and the uploaded image?"
+//                 : "Permanently delete the saved Seal & Signature image?"}
+//             </p>
+
+//             {confirmationAction === "delete-everything" && (
+//               <p className="mb-5 text-sm font-semibold text-red-600">
+//                 This action cannot be undone.
+//               </p>
+//             )}
+
+//             {/* BUTTONS */}
+//             <div className="!flex !w-full !flex-row !items-center !justify-end gap-3 pt-3">
+//               <button
+//                 type="button"
+//                 onClick={() => setConfirmationAction(null)}
+//                 className="!inline-flex !h-11 !w-auto !min-w-0 !flex-none items-center justify-center whitespace-nowrap rounded-lg border border-slate-300 bg-white !px-4 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
+//                 style={{ width: "auto", flex: "0 0 auto" }}
+//               >
+//                 No, Keep Details
+//               </button>
+
+//               <button
+//                 type="button"
+//                 onClick={confirmDelete}
+//                 className="!inline-flex !h-11 !w-auto !min-w-0 !flex-none items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-red-600 !px-5 text-sm font-semibold text-white transition hover:bg-red-700"
+//                 style={{ width: "auto", flex: "0 0 auto" }}
+//               >
+//                 <Trash2 size={16} />
+//                 Yes, Delete
+//               </button>
+//             </div>
+//           </div>
+//         </div>
+//       )}
 
 //       {/* STATUS / VALIDATION POPUP */}
 
@@ -1026,14 +1063,15 @@
 //       />
 //     </div>
 //   );
-// };;
+// };
 
 // export default SealSignDetails;
 
 
 
+
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Plus, Trash2, Upload, FileImage, X } from "lucide-react";
+import { Trash2, Upload, FileImage, X } from "lucide-react";
 import StatusPopup from "./StatusPopup";
 
 // ======================================================
@@ -1078,6 +1116,22 @@ const emptyForm: FormValues = {
   name: "",
   designation: "",
   manufacturer: "",
+};
+
+// ======================================================
+// MANUFACTURER PREFIX HELPERS
+// ======================================================
+
+// Remove M/s prefix for displaying the manufacturer name.
+const removeManufacturerPrefix = (value: string = "") => {
+  return value.replace(/^\s*m\/s\.?\s*/i, "").trim();
+};
+
+// Always add M/s before sending manufacturer name to backend.
+const normalizeManufacturer = (value: string = "") => {
+  const cleaned = removeManufacturerPrefix(value);
+
+  return cleaned ? `M/s ${cleaned}` : "";
 };
 
 // ======================================================
@@ -1135,9 +1189,6 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
   const [deleting, setDeleting] = useState(false);
   const [canceling, setCanceling] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
-
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
   const [statusMessage, setStatusMessage] = useState("");
   const [statusType, setStatusType] = useState<"success" | "error">("success");
@@ -1206,24 +1257,6 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
   };
 
   // ======================================================
-  // RESET FORM
-  // ======================================================
-
-  const resetForm = () => {
-    setRecord(null);
-    setForm({ ...emptyForm });
-    setImage(null);
-    setImagePreview("");
-    setError("");
-    setSuccess("");
-    setStatusMessage("");
-
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-  };
-
-  // ======================================================
   // LOAD EXISTING RECORD
   // ======================================================
 
@@ -1233,7 +1266,8 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
         setRecord(null);
         setForm({ ...emptyForm });
         setLoadFailed(true);
-        setError("Submission ID is missing.");
+        setStatusType("error");
+        setStatusMessage("Submission ID is missing.");
         setLoading(false);
         return;
       }
@@ -1242,7 +1276,10 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
         setRecord(null);
         setForm({ ...emptyForm });
         setLoadFailed(true);
-        setError("Authentication token not found. Please sign in again.");
+        setStatusType("error");
+        setStatusMessage(
+          "Authentication token not found. Please sign in again.",
+        );
         setLoading(false);
         return;
       }
@@ -1250,7 +1287,6 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
       try {
         setLoading(true);
         setLoadFailed(false);
-        setError("");
 
         const response = await fetch(endpoint, {
           method: "GET",
@@ -1301,7 +1337,11 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
             documentNumber: finalRecord.documentNumber || "",
             name: finalRecord.name || "",
             designation: finalRecord.designation || "",
-            manufacturer: finalRecord.manufacturer || "",
+
+            // Remove existing M/s prefix for the input display.
+            manufacturer: removeManufacturerPrefix(
+              finalRecord.manufacturer || "",
+            ),
           });
 
           setImage(null);
@@ -1330,7 +1370,8 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
           setImagePreview("");
           setLoadFailed(true);
 
-          setError(
+          setStatusType("error");
+          setStatusMessage(
             err instanceof Error
               ? err.message
               : "Unable to load Seal & Signature details.",
@@ -1383,8 +1424,6 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
       [name]: value,
     }));
 
-    setError("");
-    setSuccess("");
     setStatusMessage("");
   };
 
@@ -1413,8 +1452,6 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
       return;
     }
 
-    setError("");
-    setSuccess("");
     setStatusMessage("");
 
     setImage(file);
@@ -1437,14 +1474,6 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
     } else {
       setImagePreview("");
     }
-  };
-
-  // ======================================================
-  // RETRY LOAD
-  // ======================================================
-
-  const handleRetry = () => {
-    void loadRecord();
   };
 
   // ======================================================
@@ -1492,7 +1521,7 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
       missingFields.push("Engineer Designation");
     }
 
-    if (!form.manufacturer.trim()) {
+    if (!removeManufacturerPrefix(form.manufacturer)) {
       missingFields.push("Manufacturer Name");
     }
 
@@ -1519,8 +1548,6 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
 
     try {
       setSaving(true);
-      setError("");
-      setSuccess("");
       setStatusMessage("");
 
       const formData = new FormData();
@@ -1528,7 +1555,9 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
       formData.append("documentNumber", form.documentNumber.trim());
       formData.append("name", form.name.trim());
       formData.append("designation", form.designation.trim());
-      formData.append("manufacturer", form.manufacturer.trim());
+
+      // Always send M/s prefix exactly once.
+      formData.append("manufacturer", normalizeManufacturer(form.manufacturer));
 
       if (image) {
         formData.append("image", image);
@@ -1606,8 +1635,6 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
       setForm({ ...emptyForm });
       setImage(null);
       setImagePreview("");
-      setError("");
-      setSuccess("");
       setStatusMessage("");
 
       if (fileInputRef.current) {
@@ -1644,8 +1671,6 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
       }
 
       setConfirmationAction(null);
-      setError("");
-      setSuccess("");
       setStatusMessage("");
 
       const url =
@@ -1852,29 +1877,62 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
                   <span className="ml-1 text-red-500">*</span>
                 </label>
 
-                <input
-                  id={`seal-sign-${field.name}`}
-                  type="text"
-                  name={field.name}
-                  value={form[field.name as keyof FormValues]}
-                  onChange={handleChange}
-                  placeholder={field.placeholder}
-                  required
-                  disabled={actionBusy}
-                  style={{
-                    display: "block",
-                    visibility: "visible",
-                    opacity: 1,
-                    width: "100%",
-                    minHeight: "42px",
-                    padding: "10px 12px",
-                    color: "#0f172a",
-                    backgroundColor: "#ffffff",
-                    border: "1px solid #cbd5e1",
-                    borderRadius: "8px",
-                    boxSizing: "border-box",
-                  }}
-                />
+                {/* MANUFACTURER INPUT WITH PERMANENT M/s PREFIX */}
+
+                {field.name === "manufacturer" ? (
+                  <div
+                    className="flex w-full items-center overflow-hidden rounded-lg border border-slate-300 bg-white transition focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100"
+                    style={{
+                      minHeight: "42px",
+                      boxSizing: "border-box",
+                    }}
+                  >
+                    <span className="flex h-full shrink-0 items-center self-stretch border-r border-slate-200 bg-slate-50 px-3 text-sm font-semibold text-slate-600">
+                      M/s
+                    </span>
+
+                    <input
+                      id="seal-sign-manufacturer"
+                      type="text"
+                      name="manufacturer"
+                      value={removeManufacturerPrefix(form.manufacturer)}
+                      onChange={handleChange}
+                      placeholder="Enter manufacturer name"
+                      required
+                      disabled={actionBusy}
+                      className="min-w-0 flex-1 border-0 bg-transparent px-3 py-2.5 text-sm text-slate-900 outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-50"
+                      style={{
+                        width: "100%",
+                        minHeight: "42px",
+                        boxSizing: "border-box",
+                      }}
+                    />
+                  </div>
+                ) : (
+                  <input
+                    id={`seal-sign-${field.name}`}
+                    type="text"
+                    name={field.name}
+                    value={form[field.name as keyof FormValues]}
+                    onChange={handleChange}
+                    placeholder={field.placeholder}
+                    required
+                    disabled={actionBusy}
+                    style={{
+                      display: "block",
+                      visibility: "visible",
+                      opacity: 1,
+                      width: "100%",
+                      minHeight: "42px",
+                      padding: "10px 12px",
+                      color: "#0f172a",
+                      backgroundColor: "#ffffff",
+                      border: "1px solid #cbd5e1",
+                      borderRadius: "8px",
+                      boxSizing: "border-box",
+                    }}
+                  />
+                )}
               </div>
             ))}
           </div>
@@ -2019,7 +2077,7 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
                     : "Saving..."
                   : isUpdating
                     ? "Update Details"
-                    : "Save Details"
+                    : "Save"
               }
             />
           </div>
@@ -2038,6 +2096,7 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
             onClick={(event) => event.stopPropagation()}
           >
             {/* HEADER */}
+
             <div className="mb-4 flex items-center gap-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red-100">
                 <Trash2 size={22} className="text-red-600" />
@@ -2051,6 +2110,7 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
             </div>
 
             {/* MESSAGE */}
+
             <p className="mb-2 text-sm leading-6 text-slate-600">
               {confirmationAction === "delete-everything"
                 ? "Permanently delete all Seal & Signature details and the uploaded image?"
@@ -2064,6 +2124,7 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
             )}
 
             {/* BUTTONS */}
+
             <div className="!flex !w-full !flex-row !items-center !justify-end gap-3 pt-3">
               <button
                 type="button"
@@ -2100,4 +2161,3 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
 };
 
 export default SealSignDetails;
-

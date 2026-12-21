@@ -1,3 +1,4 @@
+
 import React from "react";
 import {
   Box,
@@ -32,23 +33,27 @@ const StatusPopup: React.FC<StatusPopupProps> = ({
     <Modal isOpen={!!message} onClose={onClose} isCentered>
       <ModalOverlay />
 
-      <ModalContent maxW="400px" mx="16px" transform="translateY(-60px)">
-        <ModalCloseButton color="#000" top="10px" right="10px" zIndex={10} />
+      <ModalContent
+        maxW="340px"
+        mx="16px"
+        transform="translateY(-40px)"
+      >
+        <ModalCloseButton color="#000" top="8px" right="8px" zIndex={10} />
 
-        <ModalBody bg="#fff" pt="45px" pr="35px">
-          <HStack spacing={3}>
+        <ModalBody bg="#fff" pt="30px" px="20px" pb="10px">
+          <HStack spacing={2}>
             <Box
-              p={["15px", "20px"]}
+              p="8px"
               display="flex"
               justifyContent="center"
               alignItems="center"
             >
               {type === "success" ? (
-                <Image src={success} alt="Success" w="30px" />
+                <Image src={success} alt="Success" w="25px" />
               ) : (
                 <Box
-                  w="30px"
-                  h="30px"
+                  w="25px"
+                  h="25px"
                   borderRadius="full"
                   bg="#E53E3E"
                   color="#fff"
@@ -56,7 +61,7 @@ const StatusPopup: React.FC<StatusPopupProps> = ({
                   alignItems="center"
                   justifyContent="center"
                   fontWeight="bold"
-                  fontSize="20px"
+                  fontSize="16px"
                 >
                   !
                 </Box>
@@ -64,23 +69,24 @@ const StatusPopup: React.FC<StatusPopupProps> = ({
             </Box>
 
             <Box flex="1">
-              <Text fontSize="18px" fontFamily="Open Sans" color="#000">
+              <Text fontSize="14px" fontFamily="Open Sans" color="#000">
                 {message}
               </Text>
             </Box>
           </HStack>
         </ModalBody>
 
-        <ModalFooter position="relative" h="80px">
+        <ModalFooter position="relative" h="55px" pt="5px">
           <Button
             position="absolute"
-            top="20px"
+            top="8px"
             left="50%"
             transform="translateX(-50%)"
             color="#fff"
-            w="185px"
+            w="140px"
+            h="32px"
             bg="#7FBD2C"
-            fontSize="16px"
+            fontSize="13px"
             _hover={{ bg: "#6DAA24" }}
             onClick={onClose}
           >

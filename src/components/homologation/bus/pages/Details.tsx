@@ -1914,7 +1914,12 @@ const Details = ({
             <div>
               <p className="text-sm font-semibold">Page</p>
               <p className="text-sm font-bold">
-                {currentCategory?.name || "Manufacturer Details"}
+                {currentSubCategory?.categoryId
+                  ? categories.find(
+                    (category) =>
+                      category.id === currentSubCategory.categoryId
+                  )?.name || currentCategory?.name
+                  : currentCategory?.name || "Manufacturer Details"}
               </p>
             </div>
           </div>

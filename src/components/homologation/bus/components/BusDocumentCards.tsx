@@ -325,6 +325,24 @@ const ProgressPieChart: React.FC<ProgressPieChartProps> = ({ progress }) => {
     </div>
   );
 };
+const DownloadIcon: React.FC = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="19"
+    height="19"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+    <path d="m7 10 5 5 5-5" />
+    <path d="M12 15V3" />
+  </svg>
+);
 
 /* -------------------------------------------------------------------------- */
 /* MAIN COMPONENT                                                             */
@@ -583,6 +601,20 @@ const BusDocumentCards: React.FC<BusDocumentCardsProps> = ({
             transition: background 0.2s ease, transform 0.2s ease;
             z-index: 2;
           }
+            .bus-download-spinner {
+  width: 17px;
+  height: 17px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #FFFFFF;
+  border-radius: 50%;
+  animation: bus-download-spin 0.7s linear infinite;
+}
+
+@keyframes bus-download-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 
           .bus-document-download:hover:not(:disabled) {
             background: #E45F0B;
@@ -736,7 +768,11 @@ const BusDocumentCards: React.FC<BusDocumentCardsProps> = ({
                   }
                   aria-label={`Download ${form.name} Word document`}
                 >
-                  {isDownloading ? "..." : "�"}
+                  {isDownloading ? (
+                    <span className="bus-download-spinner" />
+                  ) : (
+                    <DownloadIcon />
+                  )}
                 </button>
               </div>
 
