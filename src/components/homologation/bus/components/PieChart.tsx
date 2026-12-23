@@ -1167,35 +1167,87 @@ const PieChart: React.FC<PieChartProps> = ({ submissionId }) => {
   }
 
   const summaryCards = [
-    {
-      label: "Total Documents",
-      value: data.total,
-      color: "#334155",
-      background: "#F1F5F9",
-      icon: "�",
-    },
-    {
-      label: "Completed",
-      value: data.completed,
-      color: COLORS.completed,
-      background: "#DCFCE7",
-      icon: "",
-    },
-    {
-      label: "In Progress",
-      value: data.inProgress,
-      color: COLORS.inProgress,
-      background: "#FEF3C7",
-      icon: "�",
-    },
-    {
-      label: "Not Started",
-      value: data.notStarted,
-      color: COLORS.notStarted,
-      background: "#FEE2E2",
-      icon: "�",
-    },
-  ];
+  {
+    label: "Total Documents",
+    value: data.total,
+    color: "#334155",
+    background: "#F1F5F9",
+    icon: (
+      <svg
+        width="15"
+        height="15"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <rect x="4" y="3" width="16" height="18" rx="2" />
+        <path d="M9 8h6M9 12h6M9 16h6" />
+      </svg>
+    ),
+  },
+  {
+    label: "Completed",
+    value: data.completed,
+    color: COLORS.completed,
+    background: "#DCFCE7",
+    icon: (
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="m5 12 4 4L19 6" />
+      </svg>
+    ),
+  },
+  {
+    label: "In Progress",
+    value: data.inProgress,
+    color: COLORS.inProgress,
+    background: "#FEF3C7",
+    icon: (
+      <svg
+        width="15"
+        height="15"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </svg>
+    ),
+  },
+  {
+    label: "Not Started",
+    value: data.notStarted,
+    color: COLORS.notStarted,
+    background: "#FEE2E2",
+    icon: (
+      <svg
+        width="13"
+        height="13"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+      >
+        <circle cx="12" cy="12" r="7" />
+      </svg>
+    ),
+  },
+];
 
   return (
     <section ref={reportRef} style={styles.container}>
@@ -1210,10 +1262,10 @@ const PieChart: React.FC<PieChartProps> = ({ submissionId }) => {
 
         {/* LIVE PROGRESS AND DOWNLOAD BUTTON */}
         <div style={styles.headerActions}>
-          <div style={styles.liveBadge}>
+          {/* <div style={styles.liveBadge}>
             <span style={styles.liveDot} />
             Live Progress
-          </div>
+          </div> */}
 
           <button
             type="button"
