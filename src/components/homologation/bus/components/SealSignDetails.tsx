@@ -1248,8 +1248,8 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
     if (!response.ok) {
       throw new Error(
         result?.message ||
-          result?.error ||
-          `Request failed with status ${response.status}.`,
+        result?.error ||
+        `Request failed with status ${response.status}.`,
       );
     }
 
@@ -1881,16 +1881,15 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
 
                 {field.name === "manufacturer" ? (
                   <div
-                    className="flex w-full items-center overflow-hidden rounded-lg border border-slate-300 bg-white transition focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100"
+                    className="flex w-full items-center overflow-hidden rounded-lg border border-slate-300 bg-white transition"
                     style={{
                       minHeight: "42px",
                       boxSizing: "border-box",
                     }}
                   >
-                    <span className="flex h-full shrink-0 items-center self-stretch border-r border-slate-200 bg-slate-50 px-3 text-sm font-semibold text-slate-600">
+                    <span className="ml-3 mr-3 shrink-0 text-sm text-slate-600">
                       M/s
                     </span>
-
                     <input
                       id="seal-sign-manufacturer"
                       type="text"

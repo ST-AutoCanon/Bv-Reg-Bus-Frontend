@@ -10,6 +10,7 @@ import Busimage from "../../../../assets/images/Busimage1.png";
 import ApproveSuccess from "../../../Auth/approveSuccess";
 import SealSignDetails from "../components/SealSignDetails";
 import Abbreviation from "../components/Abbrevation";
+import StatusPopup from "../components/StatusPopup";
 
 import {
   type FormValues,
@@ -510,6 +511,10 @@ const Details = ({
     useState<Submission | null>(null);
 
   const [dataSaved, setDataSaved] = useState(false);
+  const [statusPopup, setStatusPopup] = useState<{
+  message: string;
+  type: "success" | "error";
+} | null>(null);
 
   const successMsg = "Data Saved Successfully";
 
@@ -1635,10 +1640,26 @@ const Details = ({
 
     setFieldErrors(errors);
 
-    if (Object.keys(errors).length > 0) {
-      setError(Object.values(errors)[0]);
-      return false;
-    }
+if (Object.keys(errors).length > 0) {
+  const firstError = Object.values(errors)[0];
+
+  const isPinCodeError = Object.values(errors).some(
+    (message) =>
+      message.toLowerCase().includes("pin code")
+  );
+
+  if (isPinCodeError) {
+    setError("");
+    setStatusPopup({
+      message: firstError,
+      type: "error",
+    });
+  } else {
+    setError(firstError);
+  }
+
+  return false;
+}
 
     setError("");
     return true;
@@ -2122,6 +2143,13 @@ const Details = ({
           onClose={() => setDataSaved(false)}
         />
       ) : null}
+      {statusPopup && (
+  <StatusPopup
+    message={statusPopup.message}
+    type={statusPopup.type}
+    onClose={() => setStatusPopup(null)}
+  />
+)}
     </div>
   );
 };

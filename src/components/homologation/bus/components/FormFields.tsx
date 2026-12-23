@@ -251,36 +251,36 @@ const FormFields = ({
     );
   });
   const vdsSequenceSuffixes = [
-  "Fourth",
-  "Fifth",
-  "Sixth",
-  "Seventh",
-  "Eighth",
-  "Ninth",
-  "Tenth",
-  "Eleventh",
-];
+    "Fourth",
+    "Fifth",
+    "Sixth",
+    "Seventh",
+    "Eighth",
+    "Ninth",
+    "Tenth",
+    "Eleventh",
+  ];
 
-const getVdsSequenceSuffix = (name: string) => {
-  return vdsSequenceSuffixes.find(
-    (suffix) => name === `vdsSequenceNumber${suffix}`
-  );
-};
+  const getVdsSequenceSuffix = (name: string) => {
+    return vdsSequenceSuffixes.find(
+      (suffix) => name === `vdsSequenceNumber${suffix}`
+    );
+  };
 
-const isVdsSequenceField = (name: string) => {
-  return /^(vdsSequenceNumber|vds|vdsType|value)(Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth|Eleventh)$/.test(
-    name
-  );
-};
-  
+  const isVdsSequenceField = (name: string) => {
+    return /^(vdsSequenceNumber|vds|vdsType|value)(Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth|Eleventh)$/.test(
+      name
+    );
+  };
+
 
   const [selectedImages, setSelectedImages] =
     useState<string[] | null>(null);
   const [editedFields, setEditedFields] = useState<string[]>([]);
   const [manuallyEditedPressureFields, setManuallyEditedPressureFields] =
-  useState<string[]>([]);
+    useState<string[]>([]);
   const [manuallyEditedWheelRimFields, setManuallyEditedWheelRimFields] =
-  useState<string[]>([]);
+    useState<string[]>([]);
 
   console.log("[FORMFIELDS BACKEND VARIANT CONFIG]", {
     vehicleVariants: technologyVariants,
@@ -401,65 +401,65 @@ const isVdsSequenceField = (name: string) => {
   const renderInflationPressureTable = () => {
     const getValue = (name: string) =>
       values[name] ?? "";
-    
 
 
-const renderPressureInput = (
-  fieldName: string,
-  pairedFieldName: string,
-  placeholder: string
-) => {
-  const unit = fieldName.toLowerCase().includes("unladen")
-    ? String(values.tyreInflationPressureUnladenUnit ?? "")
-    : String(values.tyreInflationPressureLadenUnit ?? "");
 
-  return (
-    <div className="relative w-full">
-      <input
-        type="text"
-        inputMode="decimal"
-        value={String(getValue(fieldName))}
-        placeholder={placeholder}
-        onChange={(event) => {
-          const inputValue = event.target.value;
+    const renderPressureInput = (
+      fieldName: string,
+      pairedFieldName: string,
+      placeholder: string
+    ) => {
+      const unit = fieldName.toLowerCase().includes("unladen")
+        ? String(values.tyreInflationPressureUnladenUnit ?? "")
+        : String(values.tyreInflationPressureLadenUnit ?? "");
 
-          if (
-            inputValue !== "" &&
-            !/^\d*\.?\d*$/.test(inputValue)
-          ) {
-            return;
-          }
+      return (
+        <div className="relative w-full">
+          <input
+            type="text"
+            inputMode="decimal"
+            value={String(getValue(fieldName))}
+            placeholder={placeholder}
+            onChange={(event) => {
+              const inputValue = event.target.value;
 
-          // Mark the field currently being edited by the user.
-          setManuallyEditedPressureFields((prev) =>
-            prev.includes(fieldName)
-              ? prev
-              : [...prev, fieldName]
-          );
+              if (
+                inputValue !== "" &&
+                !/^\d*\.?\d*$/.test(inputValue)
+              ) {
+                return;
+              }
 
-          // Always update the field being edited.
-          onChange(fieldName, inputValue);
+              // Mark the field currently being edited by the user.
+              setManuallyEditedPressureFields((prev) =>
+                prev.includes(fieldName)
+                  ? prev
+                  : [...prev, fieldName]
+              );
 
-          // Automatically reflect the value only while
-          // the paired field has not been manually edited.
-          if (!manuallyEditedPressureFields.includes(pairedFieldName)) {
-            onChange(pairedFieldName, inputValue);
-          }
-        }}
-        className={getFieldClass(
-          fieldName,
-          `h-12 w-full ${unit ? "pr-20" : ""}`
-        )}
-      />
+              // Always update the field being edited.
+              onChange(fieldName, inputValue);
 
-      {unit && (
-        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm font-medium text-gray-600">
-          {unit}
-        </span>
-      )}
-    </div>
-  );
-};
+              // Automatically reflect the value only while
+              // the paired field has not been manually edited.
+              if (!manuallyEditedPressureFields.includes(pairedFieldName)) {
+                onChange(pairedFieldName, inputValue);
+              }
+            }}
+            className={getFieldClass(
+              fieldName,
+              `h-11 w-full min-w-0 text-xs sm:text-sm ${unit ? "pr-16 sm:pr-20" : ""}`
+            )}
+          />
+
+          {unit && (
+            <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 whitespace-nowrap text-xs font-medium text-gray-600 sm:right-3 sm:text-sm">
+              {unit}
+            </span>
+          )}
+        </div>
+      );
+    };
     const units = ["kg/cm2", "kPa", "psi"];
 
     return (
@@ -475,14 +475,19 @@ const renderPressureInput = (
 
             <select
               value={String(values.tyreInflationPressureUnladenUnit ?? "")}
-onChange={(event) =>
-  onChange("tyreInflationPressureUnladenUnit", event.target.value)
-}
+              onChange={(event) =>
+                onChange("tyreInflationPressureUnladenUnit", event.target.value)
+              }
               className={getFieldClass("tyreInflationPressureUnit", "h-11")}
             >
-              <option value="">Select Unit</option>
+              <option value="" disabled hidden>
+                Select Unit
+              </option>
+
               {units.map((unit) => (
-                <option key={unit} value={unit}>{unit}</option>
+                <option key={unit} value={unit}>
+                  {unit}
+                </option>
               ))}
             </select>
           </div>
@@ -493,38 +498,45 @@ onChange={(event) =>
             </label>
 
             <select
-             value={String(values.tyreInflationPressureLadenUnit ?? "")}
-onChange={(event) =>
-  onChange("tyreInflationPressureLadenUnit", event.target.value)
-}
+              value={String(values.tyreInflationPressureLadenUnit ?? "")}
+              onChange={(event) =>
+                onChange("tyreInflationPressureLadenUnit", event.target.value)
+              }
               className={getFieldClass("tyreInflationPressureUnit", "h-11")}
             >
-              <option value="">Select Unit</option>
+              <option value="" disabled hidden>
+                Select Unit
+              </option>
+
               {units.map((unit) => (
-                <option key={unit} value={unit}>{unit}</option>
+                <option key={unit} value={unit}>
+                  {unit}
+                </option>
               ))}
             </select>
           </div>
         </div>
 
         {/* Combined pressure table */}
-        <div className="w-full overflow-x-hidden">
-          <table className="w-full  table-fixed border-collapse border border-gray-300">
+        <div className="w-full min-w-0 max-w-full overflow-x-clip">
+          <table className="w-full min-w-0 max-w-full table-fixed border-collapse border border-gray-300">
             <colgroup>
-              <col style={{ width: "18%" }} />
-              <col style={{ width: "41%" }} />
-              <col style={{ width: "41%" }} />
+              <col style={{ width: "20%" }} />
+              <col style={{ width: "40%" }} />
+              <col style={{ width: "40%" }} />
             </colgroup>
 
             <thead>
               <tr className="bg-gray-100">
-                <th className="border border-gray-300 px-4 py-3 text-left">
+                <th className="border border-gray-300 px-2 py-3 text-left text-xs font-semibold sm:px-3 sm:text-sm">
                   Position
                 </th>
-                <th className="border border-gray-300 px-4 py-3 text-left">
+
+                <th className="border border-gray-300 px-2 py-3 text-left text-xs font-semibold sm:px-3 sm:text-sm">
                   Unladen
                 </th>
-                <th className="border border-gray-300 px-4 py-3 text-left">
+
+                <th className="border border-gray-300 px-2 py-3 text-left text-xs font-semibold sm:px-3 sm:text-sm">
                   Laden
                 </th>
               </tr>
@@ -549,24 +561,18 @@ onChange={(event) =>
                 },
               ].map((row) => (
                 <tr key={row.label}>
-
-                  <td className="border border-gray-300 px-4 py-3 text-left font-medium">
-                    <div className="flex items-center gap-2">
-                      {row.label}
+                  <td className="border border-gray-300 px-2 py-3 text-xs font-medium text-gray-700 sm:px-3 sm:text-sm">
+                    <div className="flex min-w-0 flex-wrap items-center gap-1 sm:gap-2">
+                      <span>{row.label}</span>
 
                       <InfoIcon
-                        field={getTableInfoField(
-                          row.unladen,
-                          row.laden
-                        )}
+                        field={getTableInfoField(row.unladen, row.laden)}
                         showAlways
                       />
                     </div>
                   </td>
 
-
-                  {/* Unladen input */}
-                  <td className="border border-gray-300 px-3 py-3">
+                  <td className="min-w-0 border border-gray-300 px-2 py-3 sm:px-3">
                     {renderPressureInput(
                       row.unladen,
                       row.laden,
@@ -574,8 +580,7 @@ onChange={(event) =>
                     )}
                   </td>
 
-                  {/* Laden input */}
-                  <td className="border border-gray-300 px-3 py-3">
+                  <td className="min-w-0 border border-gray-300 px-2 py-3 sm:px-3">
                     {renderPressureInput(
                       row.laden,
                       row.unladen,
@@ -590,7 +595,7 @@ onChange={(event) =>
       </div>
     );
   };
-  
+
 
   // Normal field rendering
   const renderField = (field: Field) => {
@@ -676,9 +681,10 @@ onChange={(event) =>
             }}
             className={getFieldClass(field.name, "h-11")}
           >
-            {/* <option value="" disabled> */}
-            {/* {placeholder || "Select an option"} */}
-            {/* </option> */}
+            {/* Placeholder shown initially, hidden from the options list */}
+            <option value="" disabled hidden>
+              {field.placeholder || `Select ${field.label}`}
+            </option>
 
             {[...(field.options ?? [])]
               .sort((a, b) => a.displayOrder - b.displayOrder)
@@ -692,7 +698,6 @@ onChange={(event) =>
                 </option>
               ))}
           </select>
-
           {showOtherInput && (
             <input
               type="text"
@@ -874,12 +879,8 @@ onChange={(event) =>
             {[...(field.options ?? [])]
               .sort((a, b) => a.displayOrder - b.displayOrder)
               .map((option) => (
-                <option
-                  key={option.value}
-                  value={option.value}
-                  disabled={option.isActive === false}
-                >
-                  {option.label}
+                <option value="" disabled hidden>
+                  {field.placeholder || `Select ${field.label}`}
                 </option>
               ))}
           </select>
@@ -1106,117 +1107,113 @@ onChange={(event) =>
       </div>
     );
   };
-  
-const renderWheelRimCell = (
-  fieldName: string,
-  matchingFieldNames: string[]
-) => {
-  const field = visibleFields.find(
-    (item) => item.name === fieldName
-  );
 
-  if (!field) return null;
-
-  const value = values[fieldName] ?? "";
-  const validationProps = getValidationProps(field);
-
-  // Dropdown fields
-  if (field.type === "select" || field.type === "dropdown") {
-    return (
-      <select
-        value={String(value)}
-        required={field.isRequired}
-        onChange={(event) => {
-          const inputValue = event.target.value;
-
-          setManuallyEditedWheelRimFields((prev) =>
-            prev.includes(fieldName)
-              ? prev
-              : [...prev, fieldName]
-          );
-
-          onChange(fieldName, inputValue);
-
-          matchingFieldNames.forEach((name) => {
-            if (
-              name !== fieldName &&
-              !manuallyEditedWheelRimFields.includes(name)
-            ) {
-              onChange(name, inputValue);
-            }
-          });
-        }}
-        className={getFieldClass(
-          fieldName,
-          "h-11 w-full min-w-0"
-        )}
-      >
-        {[...(field.options ?? [])]
-          .sort((a, b) => a.displayOrder - b.displayOrder)
-          .map((option) => (
-            <option
-              key={option.value}
-              value={option.value}
-              disabled={option.isActive === false}
-            >
-              {option.label}
-            </option>
-          ))}
-      </select>
+  const renderWheelRimCell = (
+    fieldName: string,
+    matchingFieldNames: string[]
+  ) => {
+    const field = visibleFields.find(
+      (item) => item.name === fieldName
     );
-  }
 
-  // Text fields
-  return (
-    <div className="relative w-full">
-      {field.prefix && (
-        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-700">
-          {field.prefix}
-        </span>
-      )}
+    if (!field) return null;
 
-      <input
-        type="text"
-        value={String(value)}
-        placeholder={field.placeholder || ""}
-        required={field.isRequired}
-        {...validationProps}
-        onChange={(event) => {
-          const inputValue = event.target.value;
+    const value = values[fieldName] ?? "";
+    const validationProps = getValidationProps(field);
 
-          setManuallyEditedWheelRimFields((prev) =>
-            prev.includes(fieldName)
-              ? prev
-              : [...prev, fieldName]
-          );
+    // Dropdown fields
+    if (field.type === "select" || field.type === "dropdown") {
+      return (
+        <select
+          value={String(value)}
+          required={field.isRequired}
+          onChange={(event) => {
+            const inputValue = event.target.value;
 
-          // Update the currently edited field.
-          onChange(
+            setManuallyEditedWheelRimFields((prev) =>
+              prev.includes(fieldName)
+                ? prev
+                : [...prev, fieldName]
+            );
+
+            onChange(fieldName, inputValue);
+
+            matchingFieldNames.forEach((name) => {
+              if (
+                name !== fieldName &&
+                !manuallyEditedWheelRimFields.includes(name)
+              ) {
+                onChange(name, inputValue);
+              }
+            });
+          }}
+          className={getFieldClass(
             fieldName,
-            getInputValue(field, inputValue)
-          );
+            "h-11 w-full min-w-0"
+          )}
+        >
+          {[...(field.options ?? [])]
+            .sort((a, b) => a.displayOrder - b.displayOrder)
+            .map((option) => (
+              <option value="" disabled hidden>
+                {field.placeholder || `Select ${field.label}`}
+              </option>
+            ))}
+        </select>
+      );
+    }
 
-          // Reflect the value only into fields not manually edited.
-          matchingFieldNames.forEach((name) => {
-            if (
-              name !== fieldName &&
-              !manuallyEditedWheelRimFields.includes(name)
-            ) {
-              onChange(
-                name,
-                getInputValue(field, inputValue)
-              );
-            }
-          });
-        }}
-        className={getFieldClass(
-          fieldName,
-          field.prefix ? "h-11 pl-14" : "h-11"
+    // Text fields
+    return (
+      <div className="relative w-full">
+        {field.prefix && (
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-700">
+            {field.prefix}
+          </span>
         )}
-      />
-    </div>
-  );
-};
+
+        <input
+          type="text"
+          value={String(value)}
+          placeholder={field.placeholder || ""}
+          required={field.isRequired}
+          {...validationProps}
+          onChange={(event) => {
+            const inputValue = event.target.value;
+
+            setManuallyEditedWheelRimFields((prev) =>
+              prev.includes(fieldName)
+                ? prev
+                : [...prev, fieldName]
+            );
+
+            // Update the currently edited field.
+            onChange(
+              fieldName,
+              getInputValue(field, inputValue)
+            );
+
+            // Reflect the value only into fields not manually edited.
+            matchingFieldNames.forEach((name) => {
+              if (
+                name !== fieldName &&
+                !manuallyEditedWheelRimFields.includes(name)
+              ) {
+                onChange(
+                  name,
+                  getInputValue(field, inputValue)
+                );
+              }
+            });
+          }}
+          className={getFieldClass(
+            fieldName,
+            field.prefix ? "h-11 pl-14" : "h-11"
+          )}
+        />
+      </div>
+    );
+  };
 
 
   const renderWheelRimTable = () => {
@@ -1481,156 +1478,156 @@ const renderWheelRimCell = (
 
       {/* Normal fields */}
 
-      
-<div className="grid grid-cols-1 gap-x-6 gap-y-7 p-4 sm:p-6 md:grid-cols-2">
-  {normalFields.map((field) => {
-    const suffix = getVdsSequenceSuffix(field.name);
 
-    // Display four VDS fields in one row
-    if (suffix) {
-      const vdsGroup = [
-        normalFields.find(
-          (f) => f.name === `vdsSequenceNumber${suffix}`
-        ),
-        normalFields.find(
-          (f) => f.name === `vds${suffix}`
-        ),
-        normalFields.find(
-          (f) => f.name === `vdsType${suffix}`
-        ),
-        normalFields.find(
-          (f) => f.name === `value${suffix}`
-        ),
-      ].filter((f): f is Field => Boolean(f));
+      <div className="grid grid-cols-1 gap-x-6 gap-y-7 p-4 sm:p-6 md:grid-cols-2">
+        {normalFields.map((field) => {
+          const suffix = getVdsSequenceSuffix(field.name);
 
-      return (
-        <div
-          key={`vds-${suffix}`}
-          className="col-span-1 grid grid-cols-1 gap-4 md:col-span-2 md:grid-cols-4"
-        >
-          {vdsGroup.map((vdsField) => (
-            <div key={vdsField.id} className="min-w-0">
-              <div className="mb-2 flex items-center gap-2">
-                <label
-                  title={vdsField.label}
-                  className="text-sm font-medium leading-5 text-gray-700"
-                >
-                  {getShortLabel(vdsField)}
-                  {vdsField.isRequired && (
-                    <span className="ml-1 text-red-500">*</span>
-                  )}
-                </label>
+          // Display four VDS fields in one row
+          if (suffix) {
+            const vdsGroup = [
+              normalFields.find(
+                (f) => f.name === `vdsSequenceNumber${suffix}`
+              ),
+              normalFields.find(
+                (f) => f.name === `vds${suffix}`
+              ),
+              normalFields.find(
+                (f) => f.name === `vdsType${suffix}`
+              ),
+              normalFields.find(
+                (f) => f.name === `value${suffix}`
+              ),
+            ].filter((f): f is Field => Boolean(f));
 
-                {(vdsField.infodata ||
-                  vdsField.infoImages?.length ||
-                  vdsField.placeholder) && (
-                  <div className="group relative inline-flex items-center">
-                    <img
-                      src={infoIcon}
-                      alt="Info"
-                      tabIndex={0}
-                      className="h-4 w-4 cursor-pointer"
-                    />
+            return (
+              <div
+                key={`vds-${suffix}`}
+                className="col-span-1 grid grid-cols-1 gap-4 md:col-span-2 md:grid-cols-4"
+              >
+                {vdsGroup.map((vdsField) => (
+                  <div key={vdsField.id} className="min-w-0">
+                    <div className="mb-2 flex items-center gap-2">
+                      <label
+                        title={vdsField.label}
+                        className="text-sm font-medium leading-5 text-gray-700"
+                      >
+                        {getShortLabel(vdsField)}
+                        {vdsField.isRequired && (
+                          <span className="ml-1 text-red-500">*</span>
+                        )}
+                      </label>
 
-                    <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 absolute left-0 top-full z-[1000] mt-2 w-max max-w-[320px] rounded-md bg-gray-800 px-3 py-2 shadow-xl transition-opacity duration-200">
-                      {(vdsField.infodata || vdsField.placeholder) && (
-                        <p className="mb-2 text-xs leading-5 text-white last:mb-0">
-                          {vdsField.infodata || vdsField.placeholder}
-                        </p>
-                      )}
+                      {(vdsField.infodata ||
+                        vdsField.infoImages?.length ||
+                        vdsField.placeholder) && (
+                          <div className="group relative inline-flex items-center">
+                            <img
+                              src={infoIcon}
+                              alt="Info"
+                              tabIndex={0}
+                              className="h-4 w-4 cursor-pointer"
+                            />
 
-                      {vdsField.infoImages?.map((image, index) => (
-                        <img
-                          key={`${image}-${index}`}
-                          src={getInfoImageUrl(image)}
-                          alt={`Information ${index + 1}`}
-                          className="mb-2 h-auto w-full rounded-md object-contain last:mb-0"
-                        />
-                      ))}
+                            <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 absolute left-0 top-full z-[1000] mt-2 w-max max-w-[320px] rounded-md bg-gray-800 px-3 py-2 shadow-xl transition-opacity duration-200">
+                              {(vdsField.infodata || vdsField.placeholder) && (
+                                <p className="mb-2 text-xs leading-5 text-white last:mb-0">
+                                  {vdsField.infodata || vdsField.placeholder}
+                                </p>
+                              )}
+
+                              {vdsField.infoImages?.map((image, index) => (
+                                <img
+                                  key={`${image}-${index}`}
+                                  src={getInfoImageUrl(image)}
+                                  alt={`Information ${index + 1}`}
+                                  className="mb-2 h-auto w-full rounded-md object-contain last:mb-0"
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        )}
                     </div>
+
+                    {renderField(vdsField)}
                   </div>
-                )}
+                ))}
               </div>
-
-              {renderField(vdsField)}
-            </div>
-          ))}
-        </div>
-      );
-    }
-
-    // Skip the remaining three VDS fields because they are already rendered
-    if (isVdsSequenceField(field.name)) {
-      return null;
-    }
-
-    // Existing normal field layout
-    return (
-      <Fragment key={field.id}>
-        <div
-          className={
-            field.type === "heading" ||
-            field.type === "subheading" ||
-            field.type === "textarea" ||
-            field.name === "co2ReducingTechnologiesAvailable"
-              ? "md:col-span-2"
-              : ""
+            );
           }
-        >
-          {field.type !== "heading" &&
-            field.type !== "subheading" && (
-              <div className="mb-2 flex items-center gap-2">
-                <label
-                  title={field.label}
-                  className="text-sm font-medium leading-5 text-gray-700"
-                >
-                  {getShortLabel(field)}
-                  {field.isRequired && (
-                    <span className="ml-1 text-red-500">*</span>
-                  )}
-                </label>
 
-                {(field.infodata ||
-                  field.infoImages?.length ||
-                  field.placeholder) && (
-                  <div className="group relative inline-flex items-center">
-                    <img
-                      src={infoIcon}
-                      alt="Info"
-                      tabIndex={0}
-                      className="h-4 w-4 cursor-pointer"
-                    />
+          // Skip the remaining three VDS fields because they are already rendered
+          if (isVdsSequenceField(field.name)) {
+            return null;
+          }
 
-                    <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 absolute left-0 top-full z-[1000] mt-2 w-max max-w-[320px] rounded-md bg-gray-800 px-3 py-2 shadow-xl transition-opacity duration-200">
-                      {(field.infodata || field.placeholder) && (
-                        <p className="mb-2 text-xs leading-5 text-white last:mb-0">
-                          {field.infodata || field.placeholder}
-                        </p>
-                      )}
+          // Existing normal field layout
+          return (
+            <Fragment key={field.id}>
+              <div
+                className={
+                  field.type === "heading" ||
+                    field.type === "subheading" ||
+                    field.type === "textarea" ||
+                    field.name === "co2ReducingTechnologiesAvailable"
+                    ? "md:col-span-2"
+                    : ""
+                }
+              >
+                {field.type !== "heading" &&
+                  field.type !== "subheading" && (
+                    <div className="mb-2 flex items-center gap-2">
+                      <label
+                        title={field.label}
+                        className="text-sm font-medium leading-5 text-gray-700"
+                      >
+                        {getShortLabel(field)}
+                        {field.isRequired && (
+                          <span className="ml-1 text-red-500">*</span>
+                        )}
+                      </label>
 
-                      {field.infoImages?.map((image, index) => (
-                        <img
-                          key={`${image}-${index}`}
-                          src={getInfoImageUrl(image)}
-                          alt={`Information ${index + 1}`}
-                          className="mb-2 h-auto w-full rounded-md object-contain last:mb-0"
-                        />
-                      ))}
+                      {(field.infodata ||
+                        field.infoImages?.length ||
+                        field.placeholder) && (
+                          <div className="group relative inline-flex items-center">
+                            <img
+                              src={infoIcon}
+                              alt="Info"
+                              tabIndex={0}
+                              className="h-4 w-4 cursor-pointer"
+                            />
+
+                            <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 absolute left-0 top-full z-[1000] mt-2 w-max max-w-[320px] rounded-md bg-gray-800 px-3 py-2 shadow-xl transition-opacity duration-200">
+                              {(field.infodata || field.placeholder) && (
+                                <p className="mb-2 text-xs leading-5 text-white last:mb-0">
+                                  {field.infodata || field.placeholder}
+                                </p>
+                              )}
+
+                              {field.infoImages?.map((image, index) => (
+                                <img
+                                  key={`${image}-${index}`}
+                                  src={getInfoImageUrl(image)}
+                                  alt={`Information ${index + 1}`}
+                                  className="mb-2 h-auto w-full rounded-md object-contain last:mb-0"
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        )}
                     </div>
-                  </div>
-                )}
+                  )}
+
+                {renderField(field)}
+
+                {field.name === "co2ReducingTechnologiesAvailable" &&
+                  renderTechnologyTable()}
               </div>
-            )}
-
-          {renderField(field)}
-
-          {field.name === "co2ReducingTechnologiesAvailable" &&
-            renderTechnologyTable()}
-        </div>
-      </Fragment>
-    );
-  })}
-</div>
+            </Fragment>
+          );
+        })}
+      </div>
 
 
 
