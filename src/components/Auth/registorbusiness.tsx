@@ -136,7 +136,7 @@ const Register: FC = () => {
 
     formdata.append("profileAddress", JSON.stringify(profileAddress));
 
-   
+
 
     userLogin(formdata);
   };
@@ -261,12 +261,24 @@ const Register: FC = () => {
                       </Text>
                     </FormLabel>
                     <Select
-                      bg={"#fff"}
-                      border={"1px solid #D9D9D9"}
-                      {...register("typeOfBusiness")}
+                      bg="#fff"
+                      border="1px solid #D9D9D9"
+                      defaultValue=""
+                      {...register("typeOfBusiness", {
+                        required: "Please select type of business",
+                      })}
                     >
-                      <option value="Vehicle Manufacturer">Vehicle Manufacturer</option>
-                      <option value="Engineering Service">Engineering Service</option>
+                      <option value="" disabled hidden>
+                        Select Type of Business
+                      </option>
+
+                      <option value="Vehicle Manufacturer">
+                        Vehicle Manufacturer
+                      </option>
+
+                      <option value="Engineering Service">
+                        Engineering Service
+                      </option>
                     </Select>
                     <FormHelperText color="red">
                       <>
@@ -380,13 +392,16 @@ const Register: FC = () => {
                       </Text>
                     </FormLabel>
                     <Select
-                      placeholder="Select Country"
-                      bg={"#fff"}
-                      border={"1px solid #D9D9D9"}
+                      bg="#fff"
+                      border="1px solid #D9D9D9"
+                      defaultValue=""
                       {...register("country", {
                         required: "Please select country",
                       })}
                     >
+                      <option value="" disabled hidden>
+                        Select Country
+                      </option>
                       <option value="india">India</option>
                     </Select>
                     <FormHelperText color="red">
@@ -401,15 +416,21 @@ const Register: FC = () => {
                       </Text>{" "}
                     </FormLabel>
                     <Select
-                      placeholder="Select State"
-                      bg={"#fff"}
-                      border={"1px solid #D9D9D9"}
+                      bg="#fff"
+                      border="1px solid #D9D9D9"
+                      defaultValue=""
                       {...register("state", {
                         required: "Please select state",
                       })}
                     >
+                      <option value="" disabled hidden>
+                        Select State
+                      </option>
+
                       {State.map((value) => (
-                        <option value={value.value}>{value.value}</option>
+                        <option key={value.value} value={value.value}>
+                          {value.value}
+                        </option>
                       ))}
                     </Select>
                     <FormHelperText color="red">
@@ -539,13 +560,17 @@ const Register: FC = () => {
                       </Text>
                     </FormLabel>
                     <Select
-                      placeholder="Select vehicle Type"
                       bg="#fff"
                       border="1px solid #D9D9D9"
+                      defaultValue=""
                       {...register("vehicleType", {
-                        required: "Please select vehicleType",
+                        required: "Please select vehicle type",
                       })}
                     >
+                      <option value="" disabled hidden>
+                        Select Vehicle Type
+                      </option>
+
                       <option value="2-Wheeler">2-Wheeler</option>
                       <option value="3-Wheeler">3-Wheeler</option>
                       <option value="Bus">BUS</option>
@@ -567,7 +592,7 @@ const Register: FC = () => {
                     />
                   </FormControl>
                 </Flex>
-               
+
                 <Flex
                   gap="8"
                   m={"40px 0px"}

@@ -531,7 +531,9 @@ const NewRequest = ({
                     className={getInputClass()}
                     style={getInputStyle("fuelType", errors)}
                   >
-                    <option value="">Select Fuel Type</option>
+                    <option value="" disabled hidden>
+                      Select Fuel Type
+                    </option>
                     <option value="petrol">Petrol</option>
                     <option value="diesel">Diesel</option>
                     <option value="cng">CNG</option>
@@ -561,7 +563,9 @@ const NewRequest = ({
                     className={getInputClass()}
                     style={getInputStyle("certificationType", errors)}
                   >
-                    <option value="">Select Type of Certification</option>
+                    <option value="" disabled hidden>
+                      Select Type of Certification
+                    </option>
                     <option value="type-approval">Type Approval</option>
                     <option value="conformity-of-production">
                       Conformity of Production
@@ -621,7 +625,9 @@ const NewRequest = ({
                     className={getInputClass()}
                     style={getInputStyle("category", errors)}
                   >
-                    <option value="">Select Category</option>
+                    <option value="" disabled hidden>
+                      Select Category
+                    </option>
                     <option value="M1">M1</option>
                     <option value="M2">M2</option>
                     <option value="M3">M3</option>

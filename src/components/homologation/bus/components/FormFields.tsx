@@ -279,8 +279,9 @@ const FormFields = ({
   const [editedFields, setEditedFields] = useState<string[]>([]);
   const [manuallyEditedPressureFields, setManuallyEditedPressureFields] =
     useState<string[]>([]);
-  const [manuallyEditedWheelRimFields, setManuallyEditedWheelRimFields] =
-    useState<string[]>([]);
+  const manuallyEditedWheelRimFieldsRef = useRef<Set<string>>(
+  new Set()
+);
 
   console.log("[FORMFIELDS BACKEND VARIANT CONFIG]", {
     vehicleVariants: technologyVariants,
@@ -1108,112 +1109,119 @@ const FormFields = ({
     );
   };
 
-  const renderWheelRimCell = (
-    fieldName: string,
-    matchingFieldNames: string[]
-  ) => {
-    const field = visibleFields.find(
-      (item) => item.name === fieldName
-    );
+  
+const renderWheelRimCell = (
+  fieldName: string,
+  matchingFieldNames: string[]
+) => {
+  const field = visibleFields.find(
+    (item) => item.name === fieldName
+  );
 
-    if (!field) return null;
+  if (!field) return null;
 
-    const value = values[fieldName] ?? "";
-    const validationProps = getValidationProps(field);
+  const value = values[fieldName] ?? "";
+  const validationProps = getValidationProps(field);
 
-    // Dropdown fields
-    if (field.type === "select" || field.type === "dropdown") {
-      return (
-        <select
-          value={String(value)}
-          required={field.isRequired}
-          onChange={(event) => {
-            const inputValue = event.target.value;
-
-            setManuallyEditedWheelRimFields((prev) =>
-              prev.includes(fieldName)
-                ? prev
-                : [...prev, fieldName]
-            );
-
-            onChange(fieldName, inputValue);
-
-            matchingFieldNames.forEach((name) => {
-              if (
-                name !== fieldName &&
-                !manuallyEditedWheelRimFields.includes(name)
-              ) {
-                onChange(name, inputValue);
-              }
-            });
-          }}
-          className={getFieldClass(
-            fieldName,
-            "h-11 w-full min-w-0"
-          )}
-        >
-          {[...(field.options ?? [])]
-            .sort((a, b) => a.displayOrder - b.displayOrder)
-            .map((option) => (
-              <option value="" disabled hidden>
-                {field.placeholder || `Select ${field.label}`}
-              </option>
-            ))}
-        </select>
-      );
-    }
-
-    // Text fields
+  // Dropdown fields
+  if (
+    field.type?.toLowerCase() === "select" ||
+    field.type?.toLowerCase() === "dropdown"
+  ) {
     return (
-      <div className="relative w-full">
-        {field.prefix && (
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-700">
-            {field.prefix}
-          </span>
+      <select
+        value={String(value)}
+        required={field.isRequired}
+        onChange={(event) => {
+          const inputValue = event.target.value;
+
+          // Mark this field as manually edited.
+          manuallyEditedWheelRimFieldsRef.current.add(fieldName);
+
+          // Always update the current field.
+          onChange(fieldName, inputValue);
+
+          // Copy only to fields that have never been manually edited.
+          matchingFieldNames.forEach((name) => {
+            if (
+              name !== fieldName &&
+              !manuallyEditedWheelRimFieldsRef.current.has(name)
+            ) {
+              onChange(name, inputValue);
+            }
+          });
+        }}
+        className={getFieldClass(
+          fieldName,
+          "h-11 w-full min-w-0"
         )}
+      >
+        {/* Initially visible, but hidden when opening the options list */}
+        <option value="" disabled hidden>
+          {field.placeholder || `Select ${field.label}`}
+        </option>
 
-        <input
-          type="text"
-          value={String(value)}
-          placeholder={field.placeholder || ""}
-          required={field.isRequired}
-          {...validationProps}
-          onChange={(event) => {
-            const inputValue = event.target.value;
-
-            setManuallyEditedWheelRimFields((prev) =>
-              prev.includes(fieldName)
-                ? prev
-                : [...prev, fieldName]
-            );
-
-            // Update the currently edited field.
-            onChange(
-              fieldName,
-              getInputValue(field, inputValue)
-            );
-
-            // Reflect the value only into fields not manually edited.
-            matchingFieldNames.forEach((name) => {
-              if (
-                name !== fieldName &&
-                !manuallyEditedWheelRimFields.includes(name)
-              ) {
-                onChange(
-                  name,
-                  getInputValue(field, inputValue)
-                );
-              }
-            });
-          }}
-          className={getFieldClass(
-            fieldName,
-            field.prefix ? "h-11 pl-14" : "h-11"
-          )}
-        />
-      </div>
+        {[...(field.options ?? [])]
+          .sort(
+            (a, b) =>
+              (a.displayOrder ?? 0) - (b.displayOrder ?? 0)
+          )
+          .map((option) => (
+            <option
+              key={option.value}
+              value={option.value}
+              disabled={option.isActive === false}
+            >
+              {option.label}
+            </option>
+          ))}
+      </select>
     );
-  };
+  }
+
+  // Text fields
+  return (
+    <div className="relative w-full">
+      {field.prefix && (
+        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-700">
+          {field.prefix}
+        </span>
+      )}
+
+      <input
+        type="text"
+        value={String(value)}
+        placeholder={field.placeholder || ""}
+        required={field.isRequired}
+        {...validationProps}
+        onChange={(event) => {
+          const inputValue = event.target.value;
+
+          // Mark this field as manually edited.
+          manuallyEditedWheelRimFieldsRef.current.add(fieldName);
+
+          // Always update the current field.
+          const convertedValue = getInputValue(field, inputValue);
+          onChange(fieldName, convertedValue);
+
+          // Copy only to fields that have never been manually edited.
+          matchingFieldNames.forEach((name) => {
+            if (
+              name !== fieldName &&
+              !manuallyEditedWheelRimFieldsRef.current.has(name)
+            ) {
+              onChange(name, convertedValue);
+            }
+          });
+        }}
+        className={getFieldClass(
+          fieldName,
+          field.prefix ? "h-11 pl-14" : "h-11"
+        )}
+      />
+    </div>
+  );
+};
 
 
   const renderWheelRimTable = () => {

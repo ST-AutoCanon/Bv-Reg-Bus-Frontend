@@ -112,24 +112,35 @@ const Abbreviation: React.FC<AbbreviationProps> = ({ token, apiUrl }) => {
   }, [apiUrl, token]);
 
   // Filter terms
-  const filteredItems = useMemo(() => {
-    if (!data) return [];
+const filteredItems = useMemo(() => {
+  if (!data) return [];
 
-    const items =
-      activeCategory === "all"
-        ? [...data.abbreviations, ...data.units, ...data.technical_codes]
-        : data[activeCategory];
+  const items =
+    activeCategory === "all"
+      ? [
+          ...data.abbreviations,
+          ...data.units,
+          ...data.technical_codes,
+        ]
+      : data[activeCategory];
 
-    const searchText = search.trim().toLowerCase();
+  const searchText = search.toLowerCase().trim();
 
-    if (!searchText) return items;
+  if (searchText.length === 0) return items;
 
-    return items.filter((item) =>
-      [item.term, item.expansion, item.description].some((value) =>
-        value?.toLowerCase().includes(searchText),
-      ),
-    );
-  }, [data, activeCategory, search]);
+  return items.filter((item) => {
+    const searchableText = [
+      item.term,
+      item.expansion,
+      item.description,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+
+    return searchableText.includes(searchText);
+  });
+}, [data, activeCategory, search]);
 
   // Loading state
   if (loading) {
@@ -161,8 +172,7 @@ const Abbreviation: React.FC<AbbreviationProps> = ({ token, apiUrl }) => {
   if (!data) return null;
 
   return (
-   <div className="w-full min-w-0 space-y-6 pb-36">
-      {/* Page heading */}
+<div className="w-full min-w-0 space-y-6 pb-16">      {/* Page heading */}
       <div>
         <h2 className="text-2xl font-bold tracking-tight text-[#173B63]">
           Abbreviations & Technical Terms
@@ -273,20 +283,20 @@ const Abbreviation: React.FC<AbbreviationProps> = ({ token, apiUrl }) => {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-3">
           {filteredItems.map((item, index) => (
             <div
   key={`${item.term}-${index}`}
   className="
-    group flex min-h-[170px] min-w-0 w-full
-    flex-col overflow-hidden
-    rounded-xl border border-slate-200
-    bg-white p-5 shadow-sm
-    transition-all duration-200
-    hover:-translate-y-0.5
-    hover:border-blue-300
-    hover:shadow-md
-  "
+  group flex h-auto min-h-[170px] min-w-0 w-full
+  flex-col overflow-visible
+  rounded-xl border border-slate-200
+  bg-white p-5 shadow-sm
+  transition-all duration-200
+  hover:-translate-y-0.5
+  hover:border-blue-300
+  hover:shadow-md
+"
 >
               {/* Term badge */}
               <div>
@@ -335,20 +345,20 @@ const Abbreviation: React.FC<AbbreviationProps> = ({ token, apiUrl }) => {
   {item.expansion}
 </h4>
 
-              {/* Description */}
-              {item.description && (
-               <p
-  className="
-    mt-2 min-w-0 max-w-full
-    whitespace-normal
-    break-words
-    [overflow-wrap:anywhere]
-    text-sm leading-6 text-slate-500
-  "
->
-  {item.description}
-</p>
-              )}
+             {/* Description */}
+{item.description && (
+  <p
+    className="
+      mt-2 block w-full min-w-0
+      whitespace-normal
+      break-normal
+      [overflow-wrap:anywhere]
+      text-sm leading-6 text-slate-500
+    "
+  >
+    {item.description}
+  </p>
+)}
             </div>
           ))}
         </div>
