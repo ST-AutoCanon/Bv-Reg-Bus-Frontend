@@ -203,7 +203,15 @@ const NewRequest = ({
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
-    const { name, value } = event.target;
+    const { name } = event.target;
+    let { value } = event.target;
+
+    // Allow only numbers and one decimal point for unloaded weight.
+    if (name === "unloadedWeightWithoutBattery") {
+      value = value
+        .replace(/[^0-9.]/g, "")
+        .replace(/(\..*)\./g, "$1");
+    }
 
     setFormData((previous) => ({
       ...previous,
@@ -239,13 +247,12 @@ const NewRequest = ({
       newErrors.unloadedWeightWithoutBattery =
         "Unloaded Weight (w/o Battery) is required";
     } else if (
-      !Number.isFinite(
-        Number(formData.unloadedWeightWithoutBattery)
-      ) ||
-      Number(formData.unloadedWeightWithoutBattery) < 0
+      !/^\d+(\.\d+)?$/.test(
+        formData.unloadedWeightWithoutBattery.trim()
+      )
     ) {
       newErrors.unloadedWeightWithoutBattery =
-        "Enter a valid unloaded weight";
+        "Enter a valid numeric weight";
     }
 
     if (!formData.category.trim()) {
@@ -581,9 +588,8 @@ const NewRequest = ({
                   <input
                     id="unloadedWeightWithoutBattery"
                     name="unloadedWeightWithoutBattery"
-                    type="number"
-                    min="0"
-                    step="any"
+                    type="text"
+                    inputMode="decimal"
                     value={formData.unloadedWeightWithoutBattery}
                     onChange={handleChange}
                     placeholder="Battery weight"
@@ -662,75 +668,75 @@ const NewRequest = ({
 
                 {/* Vehicle Image */}
                 <div className="min-w-0">
-  <label htmlFor="vehicleImage" className={labelClass}>
-    Vehicle Image
-  </label>
+                  <label htmlFor="vehicleImage" className={labelClass}>
+                    Vehicle Image
+                  </label>
 
-  <input
-    id="vehicleImage"
-    type="file"
-    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-    disabled={loading}
-    onChange={(event) => {
-      const file = event.target.files?.[0] || null;
+                  <input
+                    id="vehicleImage"
+                    type="file"
+                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                    disabled={loading}
+                    onChange={(event) => {
+                      const file = event.target.files?.[0] || null;
 
-      if (!file) {
-        setVehicleImage(null);
-        return;
-      }
+                      if (!file) {
+                        setVehicleImage(null);
+                        return;
+                      }
 
-      const allowedTypes = [
-        "image/jpeg",
-        "image/png",
-        "image/webp",
-      ];
+                      const allowedTypes = [
+                        "image/jpeg",
+                        "image/png",
+                        "image/webp",
+                      ];
 
-      const maxSize = 5 * 1024 * 1024;
+                      const maxSize = 5 * 1024 * 1024;
 
-      if (!allowedTypes.includes(file.type)) {
-        setErrors((previous) => ({
-          ...previous,
-          vehicleImage: "Only JPG, JPEG, PNG and WEBP formats are allowed.",
-        }));
-        event.target.value = "";
-        setVehicleImage(null);
-        return;
-      }
+                      if (!allowedTypes.includes(file.type)) {
+                        setErrors((previous) => ({
+                          ...previous,
+                          vehicleImage: "Only JPG, JPEG, PNG and WEBP formats are allowed.",
+                        }));
+                        event.target.value = "";
+                        setVehicleImage(null);
+                        return;
+                      }
 
-      if (file.size > maxSize) {
-        setErrors((previous) => ({
-          ...previous,
-          vehicleImage: "Image size must not exceed 5 MB.",
-        }));
-        event.target.value = "";
-        setVehicleImage(null);
-        return;
-      }
+                      if (file.size > maxSize) {
+                        setErrors((previous) => ({
+                          ...previous,
+                          vehicleImage: "Image size must not exceed 5 MB.",
+                        }));
+                        event.target.value = "";
+                        setVehicleImage(null);
+                        return;
+                      }
 
-      setErrors((previous) => ({
-        ...previous,
-        vehicleImage: "",
-      }));
+                      setErrors((previous) => ({
+                        ...previous,
+                        vehicleImage: "",
+                      }));
 
-      setVehicleImage(file);
-    }}
-    className={`${getInputClass()} mt-3 py-3`}
-  />
+                      setVehicleImage(file);
+                    }}
+                    className={`${getInputClass()} mt-3 py-3`}
+                  />
 
-  <p className="mt-2 text-xs text-gray-500">
-    Allowed formats: JPG, JPEG, PNG, WEBP. Maximum size: 5 MB.
-  </p>
+                  <p className="mt-2 text-xs text-gray-500">
+                    Allowed formats: JPG, JPEG, PNG, WEBP. Maximum size: 5 MB.
+                  </p>
 
-  {renderError("vehicleImage")}
+                  {renderError("vehicleImage")}
 
-  {imagePreview && (
-    <img
-      src={imagePreview}
-      alt="Vehicle preview"
-      className="mt-3 h-24 w-32 rounded-md border border-gray-300 object-cover"
-    />
-  )}
-</div>
+                  {imagePreview && (
+                    <img
+                      src={imagePreview}
+                      alt="Vehicle preview"
+                      className="mt-3 h-24 w-32 rounded-md border border-gray-300 object-cover"
+                    />
+                  )}
+                </div>
               </div>
 
               {/* Footer buttons */}

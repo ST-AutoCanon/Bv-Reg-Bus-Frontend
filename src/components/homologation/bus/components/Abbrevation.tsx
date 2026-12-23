@@ -161,7 +161,7 @@ const Abbreviation: React.FC<AbbreviationProps> = ({ token, apiUrl }) => {
   if (!data) return null;
 
   return (
-    <div className="w-full min-w-0 space-y-7">
+   <div className="w-full min-w-0 space-y-6 pb-36">
       {/* Page heading */}
       <div>
         <h2 className="text-2xl font-bold tracking-tight text-[#173B63]">
@@ -174,7 +174,7 @@ const Abbreviation: React.FC<AbbreviationProps> = ({ token, apiUrl }) => {
       </div>
 
       {/* Statistics cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
         <div className="flex min-h-[112px] flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <p className="text-sm font-medium text-slate-500">Abbreviations</p>
 
@@ -276,49 +276,124 @@ const Abbreviation: React.FC<AbbreviationProps> = ({ token, apiUrl }) => {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {filteredItems.map((item, index) => (
             <div
-              key={`${item.term}-${index}`}
-              className="group flex min-h-[170px] flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md"
-            >
+  key={`${item.term}-${index}`}
+  className="
+    group flex min-h-[170px] min-w-0 w-full
+    flex-col overflow-hidden
+    rounded-xl border border-slate-200
+    bg-white p-5 shadow-sm
+    transition-all duration-200
+    hover:-translate-y-0.5
+    hover:border-blue-300
+    hover:shadow-md
+  "
+>
               {/* Term badge */}
               <div>
                 {/* <span className="inline-flex rounded-lg border border-blue-100 bg-blue-50 px-3 py-1.5 text-sm font-bold tracking-wide text-[#205F8F]">
                   {item.term}
                 </span> */}
-                <span className="inline-flex w-fit max-w-full items-center justify-center whitespace-normal break-words rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-bold leading-5 tracking-wide text-[#205F8F]">
-                  {item.term}
-                </span>
+                <span
+  className="
+    inline-flex
+    h-11
+    min-w-[100px]
+    max-w-full
+    items-center
+    justify-center
+    rounded-lg
+    border border-blue-200
+    bg-blue-50
+    px-4
+    py-2
+    text-center
+    text-sm
+    font-bold
+    leading-5
+    tracking-wide
+    text-[#205F8F]
+    whitespace-normal
+    break-words
+    [overflow-wrap:anywhere]
+  "
+>
+  {item.term}
+</span>
               </div>
 
               {/* Expansion */}
-              <h4 className="mt-4 text-base font-semibold leading-6 text-slate-800">
-                {item.expansion}
-              </h4>
+             <h4
+  className="
+    mt-4 min-w-0 max-w-full
+    whitespace-normal
+    break-words
+    [overflow-wrap:anywhere]
+    text-base font-semibold leading-6
+    text-slate-800
+  "
+>
+  {item.expansion}
+</h4>
 
               {/* Description */}
               {item.description && (
-                <p className="mt-2 text-sm leading-6 text-slate-500">
-                  {item.description}
-                </p>
+               <p
+  className="
+    mt-2 min-w-0 max-w-full
+    whitespace-normal
+    break-words
+    [overflow-wrap:anywhere]
+    text-sm leading-6 text-slate-500
+  "
+>
+  {item.description}
+</p>
               )}
             </div>
           ))}
         </div>
       )}
 
-      {/* Terminology notes */}
-      {data.metadata?.notes && data.metadata.notes.length > 0 && (
-        <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-5">
-          <h3 className="text-base font-bold text-[#173B63]">
-            Terminology Notes
-          </h3>
+{/* Terminology Notes */}
+{data.metadata?.notes && data.metadata.notes.length > 0 && (
+  <section
+    className="
+      w-full min-w-0
+      rounded-xl
+      border-2 border-blue-200
+      bg-blue-50
+      p-5
+      shadow-sm
+    "
+  >
+    <h3 className="mb-4 text-left text-base font-bold leading-6 text-[#173B63]">
+      Terminology Notes
+    </h3>
 
-          <ul className="mt-3 list-inside list-disc space-y-2 text-sm leading-6 text-slate-600">
-            {data.metadata.notes.map((note, index) => (
-              <li key={index}>{note}</li>
-            ))}
-          </ul>
+    <div className="flex flex-col gap-3">
+      {data.metadata.notes.map((note, index) => (
+        <div
+          key={index}
+          className="flex w-full min-w-0 items-start gap-3"
+        >
+          <span
+            className="
+              mt-[9px]
+              h-1.5 w-1.5
+              shrink-0
+              rounded-full
+              bg-slate-600
+            "
+          />
+
+          <p className="m-0 min-w-0 flex-1 text-left text-sm leading-7 text-slate-600 [overflow-wrap:anywhere]">
+            {note}
+          </p>
         </div>
-      )}
+      ))}
+    </div>
+  </section>
+)}
     </div>
   );
 };
