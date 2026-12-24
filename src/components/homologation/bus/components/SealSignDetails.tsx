@@ -1839,11 +1839,11 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
             }}
           >
             {[
-              {
-                name: "documentNumber",
-                label: "Document Number",
-                placeholder: "Enter document number",
-              },
+              // {
+              //   name: "documentNumber",
+              //   label: "Document Number",
+              //   placeholder: "Enter document number",
+              // },
               {
                 name: "name",
                 label: "Homologation Engineer Name",
