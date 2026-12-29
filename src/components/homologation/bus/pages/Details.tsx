@@ -477,6 +477,7 @@ const Details = ({
   const mainContentRef = useRef<HTMLElement | null>(null);
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [subCategories, setSubCategories] = useState<SubCategory[]>([]);
@@ -512,9 +513,9 @@ const Details = ({
 
   const [dataSaved, setDataSaved] = useState(false);
   const [statusPopup, setStatusPopup] = useState<{
-  message: string;
-  type: "success" | "error";
-} | null>(null);
+    message: string;
+    type: "success" | "error";
+  } | null>(null);
 
   const successMsg = "Data Saved Successfully";
 
@@ -1640,26 +1641,26 @@ const Details = ({
 
     setFieldErrors(errors);
 
-if (Object.keys(errors).length > 0) {
-  const firstError = Object.values(errors)[0];
+    if (Object.keys(errors).length > 0) {
+      const firstError = Object.values(errors)[0];
 
-  const isPinCodeError = Object.values(errors).some(
-    (message) =>
-      message.toLowerCase().includes("pin code")
-  );
+      const isPinCodeError = Object.values(errors).some(
+        (message) =>
+          message.toLowerCase().includes("pin code")
+      );
 
-  if (isPinCodeError) {
-    setError("");
-    setStatusPopup({
-      message: firstError,
-      type: "error",
-    });
-  } else {
-    setError(firstError);
-  }
+      if (isPinCodeError) {
+        setError("");
+        setStatusPopup({
+          message: firstError,
+          type: "error",
+        });
+      } else {
+        setError(firstError);
+      }
 
-  return false;
-}
+      return false;
+    }
 
     setError("");
     return true;
@@ -1872,8 +1873,9 @@ if (Object.keys(errors).length > 0) {
       {/* RIGHT CONTENT */}
       <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         {/* BLUE VEHICLE INFORMATION HEADER */}
-        <div className="flex min-h-[90px] shrink-0 flex-wrap items-center gap-8 bg-[#205F8F] px-8 py-5 text-white">
-          <div className="h-[70px] w-[70px] shrink-0 overflow-hidden rounded-full border-4 border-yellow-400 bg-white">
+        <div className="flex min-h-[90px] shrink-0 flex-wrap items-center gap-3 bg-[#205F8F] px-3 py-3 text-white sm:gap-8 sm:px-8 sm:py-5">
+          
+          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full border-2 border-yellow-400 bg-white sm:h-[70px] sm:w-[70px] sm:border-4">
             {/* <img
               src={getVehicleImageUrl(submission?.vehicleImage)}
               alt="Vehicle"
@@ -1910,7 +1912,7 @@ if (Object.keys(errors).length > 0) {
             />
           </div>
 
-          <div className="grid flex-1 grid-cols-2 gap-x-8 gap-y-4 md:grid-cols-4">
+          <div className="grid min-w-0 flex-1 grid-cols-2 gap-x-3 gap-y-3 sm:gap-x-8 sm:gap-y-4 md:grid-cols-4">
             <div>
               <p className="text-sm font-semibold">Vehicle Type</p>
               <p className="text-sm font-bold">
@@ -2073,15 +2075,15 @@ if (Object.keys(errors).length > 0) {
                     </div>
                   )}
 
-                  {/* FORM ACTIONS */}
 
-                  <div className="mt-6 w-full px-6 pb-6">
-                    <FormActions
-                      onCancel={handleCancel}
-                      onSave={() => void handleSave()}
-                      saving={saving}
-                    />
-                  </div>
+                  {/* FORM ACTIONS - DESKTOP ONLY */}
+<div className="mt-6 hidden w-full px-6 pb-6 sm:block">
+  <FormActions
+    onCancel={handleCancel}
+    onSave={() => void handleSave()}
+    saving={saving}
+  />
+</div>
                 </div>
               </>
             )}
@@ -2110,29 +2112,34 @@ if (Object.keys(errors).length > 0) {
             </button>
           </div>
         </div> */}
-        {currentCategory?.code !== "SEAL_SIGN_DETAILS" && (
-          <div className="sticky bottom-0 bg-white p-4 sm:hidden">
-            <div className="flex gap-3">
-              <button
-                type="button"
-                onClick={handleCancel}
-                disabled={saving}
-                className="flex-1 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700"
-              >
-                Cancel
-              </button>
+        {/* MOBILE ACTIONS */}
+{currentCategory?.code !== "SEAL_SIGN_DETAILS" && (
+  <div className="sticky bottom-0 z-50 w-full shrink-0 border-t border-gray-200 bg-white p-4 sm:hidden">
+    <div className="grid w-full grid-cols-2 gap-3">
 
-              <button
-                type="button"
-                onClick={() => void handleSave()}
-                disabled={saving}
-                className="flex-1 rounded-lg bg-[#2875bd] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
-              >
-                {saving ? "Saving..." : "Submit"}
-              </button>
-            </div>
-          </div>
-        )}
+      {/* Cancel Button */}
+      <button
+        type="button"
+        onClick={handleCancel}
+        disabled={saving}
+        className="!box-border !flex !h-12 !w-full !min-w-0 !items-center !justify-center !rounded-lg !border-2 !border-gray-500 !bg-white !px-3 !py-0 !text-center !text-base !font-semibold !leading-none !text-gray-900 !whitespace-nowrap hover:!bg-gray-100 disabled:!cursor-not-allowed disabled:!opacity-50"
+      >
+        Cancel
+      </button>
+
+      {/* Submit Button */}
+      <button
+        type="button"
+        onClick={() => void handleSave()}
+        disabled={saving}
+        className="!box-border !flex !h-12 !w-full !min-w-0 !items-center !justify-center !rounded-lg !border-2 !border-[#2875bd] !bg-[#2875bd] !px-3 !py-0 !text-center !text-base !font-semibold !leading-none !text-white !whitespace-nowrap hover:!bg-blue-700 disabled:!cursor-not-allowed disabled:!opacity-50"
+      >
+        {saving ? "Saving..." : "Submit"}
+      </button>
+
+    </div>
+  </div>
+)}
       </div>
 
       {/* SUCCESS POPUP */}
@@ -2144,12 +2151,12 @@ if (Object.keys(errors).length > 0) {
         />
       ) : null}
       {statusPopup && (
-  <StatusPopup
-    message={statusPopup.message}
-    type={statusPopup.type}
-    onClose={() => setStatusPopup(null)}
-  />
-)}
+        <StatusPopup
+          message={statusPopup.message}
+          type={statusPopup.type}
+          onClose={() => setStatusPopup(null)}
+        />
+      )}
     </div>
   );
 };

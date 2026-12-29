@@ -1509,9 +1509,9 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
 
     const missingFields: string[] = [];
 
-    if (!form.documentNumber.trim()) {
-      missingFields.push("Document Number");
-    }
+    // if (!form.documentNumber.trim()) {
+    //   missingFields.push("Document Number");
+    // }
 
     if (!form.name.trim()) {
       missingFields.push("Homologation Engineer Name");
@@ -1552,7 +1552,7 @@ const SealSignDetails: React.FC<SealSignDetailsProps> = ({
 
       const formData = new FormData();
 
-      formData.append("documentNumber", form.documentNumber.trim());
+      // formData.append("documentNumber", form.documentNumber.trim());
       formData.append("name", form.name.trim());
       formData.append("designation", form.designation.trim());
 

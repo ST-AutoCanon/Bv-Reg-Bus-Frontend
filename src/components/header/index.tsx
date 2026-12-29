@@ -800,59 +800,78 @@ console.log("==================================");
   return (
     <Container maxWidth='100%' bg='#fff' boxShadow='md' p={2}>
       <Flex flexWrap='wrap' alignItems='center'>
-        <Box alignItems='center'
-          display={'flex'}
-          justifyContent={'space-between'}
-          alignContent={'center'}
-
-          width={[
-            '30%', // 0-30em
-            '20%', // 30em-48em
-            '15%', // 48em-62em
-            '15%', // 62em+
-          ]} pl={5}>
-          <Link to='/'><Image src={logo} alt="brand" /></Link>
-
-        </Box>
+        <Box
+  alignItems="center"
+  display="flex"
+  justifyContent="flex-start"
+  width={["40%", "35%", "15%", "15%"]}
+  pl={[1, 2, 5]}
+  flexShrink={0}
+>
+  <Link to="/">
+    <Image
+      src={logo}
+      alt="brand"
+      maxW={["110px", "130px", "100%", "100%"]}
+      h="auto"
+      objectFit="contain"
+    />
+  </Link>
+</Box>
         {username !== undefined && userData.status !== 'inactive' || userData.role === 'admin' ?
 
           <Show breakpoint='(max-width: 767px)'>
             <Box
-              width={[
-                '70%', // 0-30em
-                '80%', // 30em-48em
-                '15%', // 48em-62emg
-                '15%', // 62em+
-              ]}>
-              <Flex direction='row' justifyContent='right'>
-                <Box pt={5} pr={5} textAlign='center'>
-                  <Text fontSize={14} lineHeight={0} pt={5}>Welcome</Text>
-                  <Text fontSize={14} lineHeight={0} as='b'>{username}</Text>
-                </Box>
-                <Box pt={4} pr={5} textAlign='left'>
-                  <Avatar name='Dan Abrahmov' w={[70]} h={[70]} src={userIcon} />
-                  <Menu closeOnSelect={false}>
-                    <MenuButton
-                      as={Button}
-                      rightIcon={<ChevronDownIcon color={"#000"} />}
-                      size='md'
-                      w={"25px"}
-                      height='48px'
-                      mt={"12px"}
-                      bg="#fff"
-                      _hover={{ bg: '#fff' }}
-                      _focus={{ bg: '#fff' }}
-                      _active={{ bg: '#fff' }}
+  width={["60%", "65%"]}
+  flexShrink={0}
+>
+  <Flex
+    direction="row"
+    justifyContent="flex-end"
+    alignItems="center"
+    gap={2}
+  >
+    <Box textAlign="right" minWidth={0}>
+      <Text fontSize="xs" lineHeight="short">
+        Welcome
+      </Text>
+      <Text
+        fontSize="sm"
+        fontWeight="bold"
+        noOfLines={1}
+        maxWidth="120px"
+      >
+        {username}
+      </Text>
+    </Box>
 
-                    >
-                    </MenuButton>
-                    <MenuList mt={"25px"}>
-                      <MenuItem _hover={{ bg: '#fff' }} onClick={userLogout}>Logout</MenuItem>
-                    </MenuList>
-                  </Menu>
-                </Box>
-              </Flex>
-            </Box>
+    <Avatar
+      name={username}
+      size="sm"
+      src={userIcon}
+      flexShrink={0}
+    />
+
+    <Menu>
+      <MenuButton
+        as={Button}
+        rightIcon={<ChevronDownIcon color="#000" />}
+        size="sm"
+        minW="30px"
+        px={1}
+        bg="#fff"
+        _hover={{ bg: "#fff" }}
+        _focus={{ bg: "#fff" }}
+        _active={{ bg: "#fff" }}
+      />
+      <MenuList>
+        <MenuItem onClick={userLogout}>
+          Logout
+        </MenuItem>
+      </MenuList>
+    </Menu>
+  </Flex>
+</Box>
           </Show> : null}
         <Box
           width={[
@@ -912,8 +931,8 @@ console.log("==================================");
             <Box width='100%' overflow='scroll'>
               <Stack direction='row' width='800px' spacing={4} alignItems='center' height={20} pt={4} fontSize={16}>
                 <Button variant='link' pl={5} pr={5} pt={2} pb={2} color='#000' _hover={{ bg: '#7FBD2C' }}><Link to='/'>Home</Link></Button>
-                <Link to={vehicleType === "Bus" ? "/BusHomologation" : "/Dashboard"}>
-  HomoLogation
+                <Link to={vehicleType === "Bus" ? "/BusDashboard" : "/Dashboard"}>
+  Homologation
 </Link>
                 {role === 'user' && role !== undefined ? <Button variant='link' pl={5} pr={5} pt={2} pb={2} color='#000' _hover={{ bg: '#7FBD2C' }}><Link to='/WMI'>WMI</Link></Button> :
                   ""}
