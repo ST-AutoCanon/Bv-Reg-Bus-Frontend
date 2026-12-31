@@ -531,12 +531,27 @@ const Header: FC = () => {
   const navigate = useNavigate();
   const token: any = useSelector((state: RootState) => state.loginCredential.token);
   const userData: any = useSelector((state: RootState) => state.loginCredential.userData);
-  const { username, role,vehicleType } = userData;
+  console.log("Header userData:", userData);
+  console.log("Profile photo:", userData?.profilePhoto);
+  const profilePhoto = userData?.profilePhoto;
+
+const BASE_URL = (
+  process.env.REACT_APP_BASE_URL || "http://localhost:3007"
+).replace(/\/+$/, "").replace(/\/api$/, "");
+
+const profilePhotoUrl = profilePhoto
+  ? profilePhoto.startsWith("http") || profilePhoto.startsWith("data:")
+    ? profilePhoto
+    : `${BASE_URL}/${profilePhoto.replace(/^\/+/, "")}`
+  : userIcon;
+
+console.log("Final Profile Photo URL:", profilePhotoUrl);
+  const { username, role, vehicleType } = userData;
   console.log("========== HEADER DEBUG ==========");
-console.log("userData:", userData);
-console.log("vehicleType:", vehicleType);
-console.log("role:", role);
-console.log("==================================");
+  console.log("userData:", userData);
+  console.log("vehicleType:", vehicleType);
+  console.log("role:", role);
+  console.log("==================================");
   const dispatch = useDispatch();
   // const [timer, setTimer] = useState<any>(null);
   const [isAlertVisible, setIsAlertVisible] = useState(false);
@@ -658,7 +673,7 @@ console.log("==================================");
   //         showLogoutAlertt("Your session will expire in 1 minute. Please save your work.");
   //         // Trigger stay login after 15 seconds
   //       stayLoginTimeout = setTimeout(() => {
-        
+
   //       }, 15000);
   //       }, msUntilWarning);
 
@@ -687,52 +702,52 @@ console.log("==================================");
 
   useEffect(() => {
     if (!token) return;
-  
+
     try {
       const { exp } = jwtDecode<any>(token); // expiry time in seconds
       const currentTime = Date.now() / 1000; // current time in seconds
       const timeLeft = exp - currentTime; // seconds remaining
-  
+
       if (timeLeft <= 0) {
         userLogout();
         return;
       }
-  
+
       let warningTimeout: ReturnType<typeof setTimeout>;
       let stayLoginTimeout: ReturnType<typeof setTimeout>;
       let logoutTimeout: ReturnType<typeof setTimeout>;
-  
+
       const warningThreshold = 5 * 60; // 5 minutes in seconds
-  
+
       if (timeLeft > warningThreshold) {
         const msUntilWarning = (timeLeft - warningThreshold) * 1000;
         const msUntilLogout = timeLeft * 1000;
-  
+
         warningTimeout = setTimeout(() => {
           showLogoutAlertt("Your session will expire in 5 minutes. Please save your work.");
-  
+
           stayLoginTimeout = setTimeout(() => {
             onStayLoggedIn();
           }, 15000); // trigger stay login after 15 seconds
         }, msUntilWarning);
-  
+
         logoutTimeout = setTimeout(() => {
           userLogout();
         }, msUntilLogout);
       } else {
         // Token has <= 5 minutes left — show warning immediately
         showLogoutAlertt("Your session will expire in 5 minutes. Please save your work.");
-  
-        
+
+
         stayLoginTimeout = setTimeout(() => {
           onStayLoggedIn();
         }, 15000);
-  
+
         logoutTimeout = setTimeout(() => {
           userLogout();
         }, timeLeft * 1000);
       }
-  
+
       return () => {
         clearTimeout(warningTimeout);
         clearTimeout(stayLoginTimeout);
@@ -743,9 +758,9 @@ console.log("==================================");
       console.error("Token decoding failed:", err);
     }
   }, [token]);
-  
-  
-  
+
+
+
 
 
   // Automatically handle auto-logout and dialog closing
@@ -798,91 +813,114 @@ console.log("==================================");
 
 
   return (
-    <Container maxWidth='100%' bg='#fff' boxShadow='md' p={2}>
-      <Flex flexWrap='wrap' alignItems='center'>
+    <Container
+      maxW="100%"
+      width="100%"
+      bg="#fff"
+      p={0}
+      position="sticky"
+      top={0}
+      zIndex={1000}
+      boxShadow="0 2px 5px rgba(0,0,0,0.12)"
+      borderBottom="1px solid #e5e5e5"
+    >
+      <Flex
+        width="100%"
+        minHeight="96px"
+        alignItems="center"
+        flexWrap="nowrap"
+        px={{ base: 2, md: 3 }}
+      >
         <Box
-  alignItems="center"
-  display="flex"
-  justifyContent="flex-start"
-  width={["40%", "35%", "15%", "15%"]}
-  pl={[1, 2, 5]}
-  flexShrink={0}
->
-  <Link to="/">
-    <Image
-      src={logo}
-      alt="brand"
-      maxW={["110px", "130px", "100%", "100%"]}
-      h="auto"
-      objectFit="contain"
-    />
-  </Link>
-</Box>
+          display="flex"
+          alignItems="center"
+          justifyContent="flex-start"
+          width={{ base: "15%", lg: "15%" }}
+          flexShrink={0}
+          pl={{ base: 1, md: 2 }}
+        >
+          <Link to="/">
+            <Image
+              src={logo}
+              alt="brand"
+              width="150px"
+              maxW="100%"
+              height="auto"
+              objectFit="contain"
+            />
+          </Link>
+        </Box>
         {username !== undefined && userData.status !== 'inactive' || userData.role === 'admin' ?
 
           <Show breakpoint='(max-width: 767px)'>
             <Box
-  width={["60%", "65%"]}
-  flexShrink={0}
->
-  <Flex
-    direction="row"
-    justifyContent="flex-end"
-    alignItems="center"
-    gap={2}
-  >
-    <Box textAlign="right" minWidth={0}>
-      <Text fontSize="xs" lineHeight="short">
-        Welcome
-      </Text>
-      <Text
-        fontSize="sm"
-        fontWeight="bold"
-        noOfLines={1}
-        maxWidth="120px"
-      >
-        {username}
-      </Text>
-    </Box>
+              width={["60%", "65%"]}
+              flexShrink={0}
+            >
+              <Flex
+                direction="row"
+                justifyContent="flex-end"
+                alignItems="center"
+                gap={2}
+              >
+                <Box textAlign="right" minWidth={0}>
+                  <Text fontSize="xs" lineHeight="short">
+                    Welcome
+                  </Text>
+                  <Text
+                    fontSize="sm"
+                    fontWeight="bold"
+                    noOfLines={1}
+                    maxWidth="120px"
+                  >
+                    {username}
+                  </Text>
+                </Box>
 
-    <Avatar
-      name={username}
-      size="sm"
-      src={userIcon}
-      flexShrink={0}
-    />
-
-    <Menu>
-      <MenuButton
-        as={Button}
-        rightIcon={<ChevronDownIcon color="#000" />}
-        size="sm"
-        minW="30px"
-        px={1}
-        bg="#fff"
-        _hover={{ bg: "#fff" }}
-        _focus={{ bg: "#fff" }}
-        _active={{ bg: "#fff" }}
-      />
-      <MenuList>
-        <MenuItem onClick={userLogout}>
-          Logout
-        </MenuItem>
-      </MenuList>
-    </Menu>
-  </Flex>
-</Box>
+                <Avatar
+                  name={username || "User"}
+                  size="sm"
+                  src={profilePhotoUrl}
+                  flexShrink={0}
+                />
+                <Menu>
+                  <MenuButton
+                    as={Button}
+                    rightIcon={<ChevronDownIcon color="#000" />}
+                    size="sm"
+                    minW="30px"
+                    px={1}
+                    bg="#fff"
+                    _hover={{ bg: "#fff" }}
+                    _focus={{ bg: "#fff" }}
+                    _active={{ bg: "#fff" }}
+                  />
+                  <MenuList>
+                    <MenuItem onClick={userLogout}>
+                      Logout
+                    </MenuItem>
+                  </MenuList>
+                </Menu>
+              </Flex>
+            </Box>
           </Show> : null}
         <Box
-          width={[
-            '100%', // 0-30emhh
-            '100%', // 30em-48em
-            '70%', // 48em-62em
-            '55%', // 62em+
-          ]} justifyContent='center' alignItems='center'>
-
-          <Show breakpoint='(min-width: 1024px)'>
-            <Stack direction='row' spacing={4} alignItems='center' height={20} fontSize={16}>
+          flex="1"
+          display="flex"
+          alignItems="center"
+          justifyContent="center"
+          minWidth={0}
+        >
+          <Show breakpoint="(min-width: 1024px)">
+            <Stack
+              direction="row"
+              spacing={2}
+              alignItems="center"
+              justifyContent="center"
+              height="96px"
+              fontSize="16px"
+              whiteSpace="nowrap"
+            >
               {
                 (role === 'user' && role !== undefined || role === 'admin') &&
 
@@ -899,21 +937,21 @@ console.log("==================================");
 
 
               {role === 'user' && role !== undefined ?
-  <Button
-    variant='link'
-    pl={5}
-    pr={5}
-    pt={2}
-    pb={2}
-    color='#000'
-    _hover={{ bg: '#7FBD2C' }}
-  >
-    <Link to={vehicleType === "Bus" ? "/BusDashboard" : "/Dashboard"}>
-      Homologation
-    </Link>
-  </Button>
-  : ""
-}
+                <Button
+                  variant='link'
+                  pl={5}
+                  pr={5}
+                  pt={2}
+                  pb={2}
+                  color='#000'
+                  _hover={{ bg: '#7FBD2C' }}
+                >
+                  <Link to={vehicleType === "Bus" ? "/BusDashboard" : "/Dashboard"}>
+                    Homologation
+                  </Link>
+                </Button>
+                : ""
+              }
               {role === 'user' && role !== undefined ? <Button variant='link' pl={5} pr={5} pt={2} pb={2} color='#000' _hover={{ bg: '#7FBD2C' }}><Link to='/WMI'>WMI</Link></Button> :
                 ""
               }
@@ -921,7 +959,7 @@ console.log("==================================");
               {role !== undefined ?
                 <>
                   {/* <Button variant='link' pl={5} pr={5} pt={2} pb={2} color='#000' _hover={{ bg: '#7FBD2C' }}>WMI</Button> */}
-                  <Button variant='link' pl={5} pr={5} pt={2} pb={2} color='#000' _hover={{ bg: '#7FBD2C' }}>Udyam reg</Button>
+                  <Button variant='link' pl={5} pr={5} pt={2} pb={2} color='#000' _hover={{ bg: '#7FBD2C' }}>UDYAM REG</Button>
                   <Button variant='link' pl={5} pr={5} pt={2} pb={2} color='#000' _hover={{ bg: '#7FBD2C' }}>Inbox</Button>
                 </>
                 : ""}
@@ -932,8 +970,8 @@ console.log("==================================");
               <Stack direction='row' width='800px' spacing={4} alignItems='center' height={20} pt={4} fontSize={16}>
                 <Button variant='link' pl={5} pr={5} pt={2} pb={2} color='#000' _hover={{ bg: '#7FBD2C' }}><Link to='/'>Home</Link></Button>
                 <Link to={vehicleType === "Bus" ? "/BusDashboard" : "/Dashboard"}>
-  Homologation
-</Link>
+                  Homologation
+                </Link>
                 {role === 'user' && role !== undefined ? <Button variant='link' pl={5} pr={5} pt={2} pb={2} color='#000' _hover={{ bg: '#7FBD2C' }}><Link to='/WMI'>WMI</Link></Button> :
                   ""}
                 {role === 'admin' && role !== undefined ? <Button variant='link' pl={5} pr={5} pt={2} pb={2} color='#000' _hover={{ bg: '#7FBD2C' }}><Link to='/SearchUserOrHomologation'>Dashboard</Link></Button>
@@ -941,7 +979,7 @@ console.log("==================================");
                 {role !== undefined ?
                   <>
                     {/* <Button variant='link' pl={5} pr={5} pt={2} pb={2} color='#000' _hover={{ bg: '#7FBD2C' }}>WMI</Button> */}
-                    <Button variant='link' pl={5} pr={5} pt={2} pb={2} color='#000' _hover={{ bg: '#7FBD2C' }}>Udyam reg</Button>
+                    <Button variant='link' pl={5} pr={5} pt={2} pb={2} color='#000' _hover={{ bg: '#7FBD2C' }}>UDYAM REG</Button>
                     <Button variant='link' pl={5} pr={5} pt={2} pb={2} color='#000' _hover={{ bg: '#7FBD2C' }}>Inbox</Button>
                   </>
                   : ""}
@@ -969,7 +1007,12 @@ console.log("==================================");
                   <Text fontSize={14} lineHeight={'36px'} as='b'>{username}</Text>
                 </Box>
                 <Box pt={4} pr={5} textAlign='left'>
-                  <Avatar name='Dan Abrahmov' w={[18, 24, 70]} h={[18, 24, 70]} src={userIcon} />
+                  <Avatar
+                    name={username || "User"}
+                    w={[18, 24, 70]}
+                    h={[18, 24, 70]}
+                    src={profilePhotoUrl}
+                  />
                   <Menu>
                     <MenuButton
                       as={Button}
@@ -1006,7 +1049,7 @@ console.log("==================================");
                 }
               </AlertDialogBody>
               {/* {logoutReason !== "Your session will expire in 5 minutes. Please save your work." && ( */}
-         
+
               <AlertDialogFooter>
                 <Stack direction="row" spacing={4} justify="center" w="100%">
                   <Button
@@ -1035,7 +1078,7 @@ console.log("==================================");
                   </Button>
                 </Stack>
               </AlertDialogFooter>
-                {/* )} */}
+              {/* )} */}
             </AlertDialogContent>
           </AlertDialogOverlay>
         </AlertDialog>

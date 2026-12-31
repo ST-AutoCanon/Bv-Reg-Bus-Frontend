@@ -244,7 +244,6 @@ const downloadBlob = (blob: Blob, fileName: string): void => {
   link.click();
 
   link.remove();
-
   window.URL.revokeObjectURL(objectUrl);
 };
 
@@ -284,8 +283,8 @@ const ProgressPieChart: React.FC<ProgressPieChartProps> = ({ progress }) => {
       role="img"
       aria-label={`Completion ${safeProgress}%`}
       style={{
-        width: "108px",
-        height: "108px",
+        width: "64px",
+        height: "64px",
         borderRadius: "50%",
         background: `conic-gradient(
           ${progressColor} 0deg ${fillAngle}deg,
@@ -302,7 +301,7 @@ const ProgressPieChart: React.FC<ProgressPieChartProps> = ({ progress }) => {
       <div
         style={{
           position: "absolute",
-          inset: "6px",
+          inset: "4px",
           borderRadius: "50%",
           background: "#FFFFFF",
           display: "flex",
@@ -312,7 +311,7 @@ const ProgressPieChart: React.FC<ProgressPieChartProps> = ({ progress }) => {
       >
         <span
           style={{
-            fontSize: "24px",
+            fontSize: "13px",
             fontWeight: 700,
             color: "#1E293B",
             letterSpacing: "-0.8px",
@@ -519,191 +518,93 @@ const BusDocumentCards: React.FC<BusDocumentCardsProps> = ({
     <section className="bus-documents-section">
       <style>
         {`
-          .bus-documents-section {
-            width: 100%;
-            margin-top: 55px;
-            font-family: inherit;
-          }
-
-          .bus-documents-heading {
-            font-size: 23px;
-            font-weight: 700;
-            color: #172033;
-            letter-spacing: -0.6px;
-            margin: 0 0 28px;
-          }
-
-          .bus-documents-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-            gap: 22px;
-            align-items: stretch;
-          }
-
-          .bus-document-card {
-            min-width: 0;
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 22px 16px 18px;
-            background: #FFFFFF;
-            border: 1px solid #E8ECF2;
-            border-radius: 16px;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
-            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-          }
-
-          .bus-document-card:hover {
-            transform: translateY(-4px);
-            border-color: #F5C49F;
-            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.075);
-          }
-
-          .bus-document-name {
-            font-size: 16px;
-            font-weight: 700;
-            color: #1E293B;
-            text-align: center;
-            margin: 0 0 22px;
-            letter-spacing: -0.2px;
-          }
-
-          .bus-document-chart-container {
-            position: relative;
-            width: 138px;
-            height: 138px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #F8FAFC;
-            border: 1px solid #EEF1F5;
-            border-radius: 15px;
-          }
-
-          .bus-document-download {
-            position: absolute;
-            top: -10px;
-            left: -10px;
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            border: 3px solid #FFFFFF;
-            background: #F47721;
-            color: #FFFFFF;
-            font-size: 21px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0;
-            box-shadow: 0 3px 9px rgba(244, 119, 33, 0.28);
-            transition: background 0.2s ease, transform 0.2s ease;
-            z-index: 2;
-          }
-            .bus-download-spinner {
-  width: 17px;
-  height: 17px;
-  border: 2px solid rgba(255, 255, 255, 0.4);
-  border-top-color: #FFFFFF;
-  border-radius: 50%;
-  animation: bus-download-spin 0.7s linear infinite;
+      .bus-documents-grid {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  align-items: stretch;
 }
 
-@keyframes bus-download-spin {
-  to {
-    transform: rotate(360deg);
+.bus-document-card {
+  min-width: 0;
+  min-height: 175px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 5px;
+  box-sizing: border-box;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bus-document-card:hover {
+  border-color: #80BD32;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07);
+}
+
+.bus-document-name {
+  width: 100%;
+  min-height: 34px;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 700;
+  color: #1E293B;
+  text-align: center;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.bus-document-chart-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.bus-document-status {
+  width: 100%;
+  box-sizing: border-box;
+  font-size: 10px;
+  line-height: 1.3;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  padding: 6px 2px;
+  border-radius: 20px;
+}
+
+.bus-document-download {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+}
+  @media (max-width: 1200px) {
+  .bus-documents-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 10px;
   }
 }
 
-          .bus-document-download:hover:not(:disabled) {
-            background: #E45F0B;
-            transform: scale(1.08);
-          }
+@media (max-width: 768px) {
+  .bus-documents-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
 
-          .bus-document-download:disabled {
-            opacity: 0.7;
-            cursor: not-allowed;
-          }
-
-          .bus-document-download:focus-visible {
-            outline: 3px solid rgba(244, 119, 33, 0.3);
-            outline-offset: 3px;
-          }
-
-          .bus-document-status {
-            margin-top: 15px;
-            font-size: 12px;
-            font-weight: 600;
-            text-align: center;
-            padding: 6px 13px;
-            border-radius: 30px;
-          }
-
-          .bus-document-error {
-            margin-bottom: 20px;
-            padding: 12px 16px;
-            border-radius: 9px;
-            background: #FEF2F2;
-            border: 1px solid #FECACA;
-            color: #B91C1C;
-            font-size: 13px;
-          }
-
-          @media (max-width: 600px) {
-            .bus-documents-section {
-              margin-top: 35px;
-            }
-
-            .bus-documents-heading {
-              font-size: 21px;
-              margin-bottom: 22px;
-            }
-
-            .bus-documents-grid {
-              grid-template-columns: repeat(2, minmax(0, 1fr));
-              gap: 14px;
-            }
-
-            .bus-document-card {
-              padding: 19px 10px 16px;
-              border-radius: 13px;
-            }
-
-            .bus-document-name {
-              font-size: 14px;
-              margin-bottom: 18px;
-            }
-
-            .bus-document-chart-container {
-              width: 125px;
-              height: 125px;
-            }
-
-            .bus-document-status {
-              font-size: 11px;
-            }
-          }
-
-          @media (max-width: 350px) {
-            .bus-document-chart-container {
-              width: 112px;
-              height: 112px;
-            }
-
-            .bus-document-card {
-              padding-left: 7px;
-              padding-right: 7px;
-            }
-          }
-
-          @media (prefers-reduced-motion: reduce) {
-            .bus-document-card,
-            .bus-document-download {
-              transition: none;
-            }
-          }
-        `}
+@media (max-width: 480px) {
+  .bus-documents-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+  `}
       </style>
 
       {/* HEADING */}
@@ -744,57 +645,51 @@ const BusDocumentCards: React.FC<BusDocumentCardsProps> = ({
                 : "#FEF3C7";
 
           return (
-            <div key={form.id} className="bus-document-card">
-              {/* TABLE NAME */}
+  <div key={form.id} className="bus-document-card">
+    <h3 className="bus-document-name">{form.name}</h3>
 
-              <h3 className="bus-document-name">{form.name}</h3>
+    <div className="bus-document-chart-container">
+      <ProgressPieChart progress={progress} />
 
-              {/* PROGRESS CHART */}
+      <div
+        className="bus-document-status"
+        style={{
+          color: isDownloading
+            ? "#2563EB"
+            : progress === 100
+              ? "#15803D"
+              : "#DC2626",
+          backgroundColor: isDownloading
+            ? "#DBEAFE"
+            : progress === 100
+              ? "#DCFCE7"
+              : "#FEE2E2",
+        }}
+      >
+        {isDownloading
+          ? "Downloading..."
+          : progress === 100
+            ? "Completed"
+            : "Pending"}
+      </div>
 
-              <div className="bus-document-chart-container">
-                <ProgressPieChart progress={progress} />
-
-                {/* DOWNLOAD BUTTON */}
-
-                <button
-                  type="button"
-                  className="bus-document-download"
-                  disabled={!form.isDownloadEnabled || isDownloading}
-                  onClick={() => void handleDownload(form)}
-                  title={
-                    form.isDownloadEnabled
-                      ? `Download ${form.name} Word document`
-                      : `${form.name} download is coming soon`
-                  }
-                  aria-label={`Download ${form.name} Word document`}
-                >
-                  {isDownloading ? (
-                    <span className="bus-download-spinner" />
-                  ) : (
-                    <DownloadIcon />
-                  )}
-                </button>
-              </div>
-
-              {/* DOCUMENT STATUS */}
-
-              <div
-                className="bus-document-status"
-                style={{
-                  color: isDownloading ? "#2563EB" : statusColor,
-                  backgroundColor: isDownloading ? "#DBEAFE" : statusBackground,
-                }}
-              >
-                {isDownloading
-                  ? "Downloading..."
-                  : progress === 100
-                    ? "Completed"
-                    : progress === 0
-                      ? "Not Started"
-                      : "In Progress"}
-              </div>
-            </div>
-          );
+      <button
+        type="button"
+        className="bus-document-download"
+        disabled={!form.isDownloadEnabled || isDownloading}
+        onClick={() => void handleDownload(form)}
+        title={`Download ${form.name} Word document`}
+        aria-label={`Download ${form.name} Word document`}
+      >
+        {isDownloading ? (
+          <span className="bus-download-spinner" />
+        ) : (
+          <DownloadIcon />
+        )}
+      </button>
+    </div>
+  </div>
+);
         })}
       </div>
     </section>

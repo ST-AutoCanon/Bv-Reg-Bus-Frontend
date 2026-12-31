@@ -282,6 +282,7 @@ const FormFields = ({
   const manuallyEditedWheelRimFieldsRef = useRef<Set<string>>(
   new Set()
 );
+const initializedWheelRimGroupsRef = useRef<Set<string>>(new Set());
 
   console.log("[FORMFIELDS BACKEND VARIANT CONFIG]", {
     vehicleVariants: technologyVariants,
@@ -1123,7 +1124,41 @@ const renderWheelRimCell = (
   const value = values[fieldName] ?? "";
   const validationProps = getValidationProps(field);
 
-  // Dropdown fields
+  const groupKey = matchingFieldNames.join("|");
+
+  // Copy the first entered value only once per row.
+  const handleInitialCopy = () => {
+    if (initializedWheelRimGroupsRef.current.has(groupKey)) {
+      return;
+    }
+
+    const currentValue = values[fieldName];
+
+if (
+  typeof currentValue !== "string" &&
+  typeof currentValue !== "number" &&
+  typeof currentValue !== "boolean"
+) {
+  return;
+}
+
+    if (
+      currentValue === undefined ||
+      String(currentValue).trim() === ""
+    ) {
+      return;
+    }
+
+    // Mark the row as initialized before copying.
+    initializedWheelRimGroupsRef.current.add(groupKey);
+
+    matchingFieldNames.forEach((name) => {
+      if (name !== fieldName) {
+        onChange(name, currentValue);
+      }
+    });
+  };
+
   if (
     field.type?.toLowerCase() === "select" ||
     field.type?.toLowerCase() === "dropdown"
@@ -1133,30 +1168,14 @@ const renderWheelRimCell = (
         value={String(value)}
         required={field.isRequired}
         onChange={(event) => {
-          const inputValue = event.target.value;
-
-          // Mark this field as manually edited.
-          manuallyEditedWheelRimFieldsRef.current.add(fieldName);
-
-          // Always update the current field.
-          onChange(fieldName, inputValue);
-
-          // Copy only to fields that have never been manually edited.
-          matchingFieldNames.forEach((name) => {
-            if (
-              name !== fieldName &&
-              !manuallyEditedWheelRimFieldsRef.current.has(name)
-            ) {
-              onChange(name, inputValue);
-            }
-          });
+          onChange(fieldName, event.target.value);
         }}
+        onBlur={handleInitialCopy}
         className={getFieldClass(
           fieldName,
           "h-11 w-full min-w-0"
         )}
       >
-        {/* Initially visible, but hidden when opening the options list */}
         <option value="" disabled hidden>
           {field.placeholder || `Select ${field.label}`}
         </option>
@@ -1179,7 +1198,6 @@ const renderWheelRimCell = (
     );
   }
 
-  // Text fields
   return (
     <div className="relative w-full">
       {field.prefix && (
@@ -1190,6 +1208,9 @@ const renderWheelRimCell = (
 
       <input
         type="text"
+        inputMode={
+          field.type === "number" ? "decimal" : undefined
+        }
         value={String(value)}
         placeholder={field.placeholder || ""}
         required={field.isRequired}
@@ -1197,23 +1218,18 @@ const renderWheelRimCell = (
         onChange={(event) => {
           const inputValue = event.target.value;
 
-          // Mark this field as manually edited.
-          manuallyEditedWheelRimFieldsRef.current.add(fieldName);
+          if (
+            field.type === "number" &&
+            inputValue !== "" &&
+            !/^\d*\.?\d*$/.test(inputValue)
+          ) {
+            return;
+          }
 
-          // Always update the current field.
-          const convertedValue = getInputValue(field, inputValue);
-          onChange(fieldName, convertedValue);
-
-          // Copy only to fields that have never been manually edited.
-          matchingFieldNames.forEach((name) => {
-            if (
-              name !== fieldName &&
-              !manuallyEditedWheelRimFieldsRef.current.has(name)
-            ) {
-              onChange(name, convertedValue);
-            }
-          });
+          // Update only the field being edited.
+          onChange(fieldName, inputValue);
         }}
+        onBlur={handleInitialCopy}
         className={getFieldClass(
           fieldName,
           field.prefix ? "h-11 pl-14" : "h-11"
@@ -1487,7 +1503,7 @@ const renderWheelRimCell = (
       {/* Normal fields */}
 
 
-      <div className="grid grid-cols-1 gap-x-6 gap-y-7 p-4 sm:p-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-x-6 gap-y-7 p-4 sm:p-6 md:grid-cols-2 lg:grid-cols-3">
         {normalFields.map((field) => {
           const suffix = getVdsSequenceSuffix(field.name);
 
@@ -1511,8 +1527,7 @@ const renderWheelRimCell = (
             return (
               <div
                 key={`vds-${suffix}`}
-                className="col-span-1 grid grid-cols-1 gap-4 md:col-span-2 md:grid-cols-4"
-              >
+               className="col-span-full grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"              >
                 {vdsGroup.map((vdsField) => (
                   <div key={vdsField.id} className="min-w-0">
                     <div className="mb-2 flex items-center gap-2">
@@ -1578,7 +1593,7 @@ const renderWheelRimCell = (
                     field.type === "subheading" ||
                     field.type === "textarea" ||
                     field.name === "co2ReducingTechnologiesAvailable"
-                    ? "md:col-span-2"
+                    ? "md:col-span-2 lg:col-span-3"
                     : ""
                 }
               >

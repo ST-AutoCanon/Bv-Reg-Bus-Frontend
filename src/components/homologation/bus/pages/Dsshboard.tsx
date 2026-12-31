@@ -326,7 +326,7 @@ setSubmissions(result);
           width: "100%",
           maxWidth: "1600px",
           margin: "0 auto",
-          padding: "65px 4% 40px",
+          padding: "40px 4% 40px",
           boxSizing: "border-box",
         }}
       >
@@ -339,7 +339,7 @@ setSubmissions(result);
             alignItems: "center",
             flexWrap: "wrap",
             gap: "20px",
-            marginBottom: "58px",
+            marginBottom: "42px",
           }}
         >
           <div>
@@ -371,7 +371,7 @@ setSubmissions(result);
             style={{
               backgroundColor: "#80bf20",
               color: "#ffffff",
-              padding: "15px 22px",
+              padding: "12px 22px",
               border: "none",
               borderRadius: "9px",
               cursor: "pointer",
@@ -774,19 +774,21 @@ setSubmissions(result);
         )} */}
 
         {selectedSubmission && (
-          <section
-            style={{
-              marginTop: "40px",
-              width: "100%",
-            }}
-            key={selectedSubmission._id}
-          >
+  <section
+    style={{
+      marginTop: "10px",
+      width: "100%",
+      padding: "0",
+      boxSizing: "border-box",
+    }}
+    key={selectedSubmission._id}
+  >
             {/* Show / Hide only the overall pie chart */}
             <div
               style={{
                 display: "flex",
                 justifyContent: "center",
-                padding: "20px",
+                padding: "8px 20px",
               }}
             >
               <button

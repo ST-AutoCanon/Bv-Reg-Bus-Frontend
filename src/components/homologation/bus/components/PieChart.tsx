@@ -935,9 +935,7 @@ const getAuthToken = (): string => {
 };
 
 const getStatus = (progress: number) => {
-  if (progress === 100) return "Completed";
-  if (progress > 0) return "In Progress";
-  return "Not Started";
+  return progress === 100 ? "Completed" : "Pending";
 };
 
 const PieChart: React.FC<PieChartProps> = ({ submissionId }) => {
@@ -1022,47 +1020,48 @@ const PieChart: React.FC<PieChartProps> = ({ submissionId }) => {
   }, [fetchFormProgress]);
 
   const data = useMemo(() => {
-    const tables = TABLES.map((table) => {
-      const progress = progressByForm[table.id] ?? 0;
-
-      return {
-        ...table,
-        progress,
-        status: getStatus(progress),
-      };
-    });
-
-    const completed = tables.filter(
-      (table) => table.status === "Completed",
-    ).length;
-
-    const inProgress = tables.filter(
-      (table) => table.status === "In Progress",
-    ).length;
-
-    const notStarted = tables.filter(
-      (table) => table.status === "Not Started",
-    ).length;
-
-    const average = Math.round(
-      tables.reduce((sum, table) => sum + table.progress, 0) / tables.length,
-    );
+  const tables = TABLES.map((table) => {
+    const progress = progressByForm[table.id] ?? 0;
 
     return {
-      tables,
-      completed,
-      inProgress,
-      notStarted,
-      total: tables.length,
-      average,
+      ...table,
+      progress,
+      status: getStatus(progress),
     };
-  }, [progressByForm]);
+  });
 
+  const completed = tables.filter(
+    (table) => table.status === "Completed",
+  ).length;
+
+  const pending = tables.filter(
+    (table) => table.status === "Pending",
+  ).length;
+
+  const average = Math.round(
+    tables.reduce((sum, table) => sum + table.progress, 0) / tables.length,
+  );
+
+  return {
+    tables,
+    completed,
+    pending,
+    total: tables.length,
+    average,
+  };
+}, [progressByForm]);
   const chartData = [
-    { name: "Completed", count: data.completed, color: COLORS.completed },
-    { name: "In Progress", count: data.inProgress, color: COLORS.inProgress },
-    { name: "Not Started", count: data.notStarted, color: COLORS.notStarted },
-  ];
+  {
+    name: "Completed",
+    count: data.completed,
+    color: COLORS.completed,
+  },
+  {
+    name: "Pending",
+    count: data.pending,
+    color: COLORS.notStarted,
+  },
+];
 
   const circumference = 2 * Math.PI * 76;
   let accumulatedLength = 0;
@@ -1167,23 +1166,15 @@ const PieChart: React.FC<PieChartProps> = ({ submissionId }) => {
     );
   }
 
-  const summaryCards = [
+ const summaryCards = [
   {
     label: "Total Documents",
     value: data.total,
     color: "#334155",
     background: "#F1F5F9",
     icon: (
-      <svg
-        width="15"
-        height="15"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
+      <svg width="15" height="15" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" strokeWidth="2">
         <rect x="4" y="3" width="16" height="18" rx="2" />
         <path d="M9 8h6M9 12h6M9 16h6" />
       </svg>
@@ -1195,55 +1186,20 @@ const PieChart: React.FC<PieChartProps> = ({ submissionId }) => {
     color: COLORS.completed,
     background: "#DCFCE7",
     icon: (
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
+      <svg width="16" height="16" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" strokeWidth="2.5">
         <path d="m5 12 4 4L19 6" />
       </svg>
     ),
   },
   {
-    label: "In Progress",
-    value: data.inProgress,
-    color: COLORS.inProgress,
-    background: "#FEF3C7",
-    icon: (
-      <svg
-        width="15"
-        height="15"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 7v5l3 2" />
-      </svg>
-    ),
-  },
-  {
-    label: "Not Started",
-    value: data.notStarted,
+    label: "Pending",
+    value: data.pending,
     color: COLORS.notStarted,
     background: "#FEE2E2",
     icon: (
-      <svg
-        width="13"
-        height="13"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-      >
+      <svg width="13" height="13" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" strokeWidth="2">
         <circle cx="12" cy="12" r="7" />
       </svg>
     ),
@@ -1419,11 +1375,9 @@ const PieChart: React.FC<PieChartProps> = ({ submissionId }) => {
         <div style={styles.documentGrid}>
           {data.tables.map((table) => {
             const color =
-              table.status === "Completed"
-                ? COLORS.completed
-                : table.status === "In Progress"
-                  ? COLORS.inProgress
-                  : COLORS.notStarted;
+  table.status === "Completed"
+    ? COLORS.completed
+    : COLORS.notStarted;
 
             return (
               <div key={table.id} style={styles.documentRow}>

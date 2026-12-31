@@ -89,9 +89,12 @@ export const loginSlice = createSlice({
   name: 'loginCredential',
   initialState,
   reducers: {
-    setUserData: (state, action: PayloadAction<{} | loginCredentialState>) => {
-      state.userData = action.payload
-    },
+    setUserData: (state, action: PayloadAction<Record<string, any>>) => {
+  state.userData = {
+    ...(state.userData as Record<string, any>),
+    ...action.payload,
+  };
+},
     
     setToken: (state, action: PayloadAction<string>) => {
       state.token = action.payload
