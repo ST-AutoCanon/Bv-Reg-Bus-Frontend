@@ -17,10 +17,13 @@ import {
   ModalBody,
   ModalCloseButton,
   FormHelperText,
+  Avatar,
 } from "@chakra-ui/react";
 import { Post } from "../../utilities/service";
 import RegisterSuccess from "./registerSucess";
 import { State } from "../../constant/state";
+import userIcon from "../../assets/images/userIcon.png"; // Adjust path to your actual image
+
 
 /* Form Validation */
 import { useForm } from "react-hook-form";
@@ -30,6 +33,8 @@ const Register: FC = () => {
   const [regSuccess, setRegSuccess] = React.useState<boolean>(false);
   const [emailIdAlreadyExist, setEmailIdAlreadyExist] =
     React.useState<boolean>(false);
+    const [profilePhoto, setProfilePhoto] = useState<File | null>(null);
+const [photoPreview, setPhotoPreview] = useState<string>("");
 
   const {
     handleSubmit,
@@ -135,6 +140,9 @@ const Register: FC = () => {
     formdata.append("vehicleType", values.vehicleType);
 
     formdata.append("profileAddress", JSON.stringify(profileAddress));
+    if (profilePhoto) {
+  formdata.append("profilePhoto", profilePhoto);
+}
 
 
 
@@ -143,6 +151,30 @@ const Register: FC = () => {
 
   const successMsg =
     "You have been successfully registered Please check your email for login details";
+    const handleProfilePhotoChange = (
+  event: React.ChangeEvent<HTMLInputElement>
+) => {
+  const file = event.target.files?.[0];
+
+  if (!file) return;
+
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    alert("Please upload JPG, PNG or WEBP image.");
+    event.target.value = "";
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    alert("Profile photo should not exceed 5 MB.");
+    event.target.value = "";
+    return;
+  }
+
+  setProfilePhoto(file);
+
+  const previewUrl = URL.createObjectURL(file);
+  setPhotoPreview(previewUrl);
+};
 
   return (
     <>
@@ -165,6 +197,34 @@ const Register: FC = () => {
               <Text p={"50px 0px"} fontWeight={"700"}>
                 Business Owner
               </Text>
+              <FormControl mb={6}>
+  <FormLabel fontWeight="700" fontSize="14px">
+    Profile Photo (Optional)
+  </FormLabel>
+
+  <Flex align="center" gap={4}>
+    <Avatar
+      size="xl"
+      src={photoPreview || userIcon}
+      name="User Profile"
+    />
+
+    <Stack spacing={2}>
+      <Input
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        onChange={handleProfilePhotoChange}
+        p={1}
+        bg="#fff"
+        border="1px solid #D9D9D9"
+      />
+
+      <Text fontSize="12px" color="gray.500">
+        Upload JPG, PNG or WEBP (Max 5 MB)
+      </Text>
+    </Stack>
+  </Flex>
+</FormControl>
               <form onSubmit={handleSubmit(onSubmit)}>
                 <Flex gap="8" flexWrap={["wrap", "wrap", "nowrap"]}>
                   <FormControl>

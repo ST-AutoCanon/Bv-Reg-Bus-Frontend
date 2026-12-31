@@ -360,6 +360,7 @@ const Login: FC = () => {
                     setUserData({
                         ...decoded.tokenBody,
                         vehicleType: resp.data.vehicleType,
+                        profilePhoto: resp.data.profilePhoto || "",
                     })
                 );
                 dispatch(setVehicleType(resp.data.vehicleType));
