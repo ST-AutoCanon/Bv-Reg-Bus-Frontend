@@ -609,7 +609,7 @@ const BusDocumentCards: React.FC<BusDocumentCardsProps> = ({
 
       {/* HEADING */}
 
-      <h2 className="bus-documents-heading">Table Documents</h2>
+      <h2 className="font-bold mb-5 bus-documents-heading">Table Documents</h2>
 
       {/* DOWNLOAD ERROR */}
 

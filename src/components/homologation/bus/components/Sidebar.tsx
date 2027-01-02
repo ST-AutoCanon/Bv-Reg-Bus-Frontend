@@ -19,6 +19,8 @@ import {
   Cog,
   Construction,
   PenTool,
+  BookText,
+    BriefcaseBusiness,
 } from "lucide-react";
 
 type Category = {
@@ -40,11 +42,13 @@ const getCategoryIcon = (name: string) => {
 
   if (value.includes("plant")) return Factory;
   if (value.includes("manufacturer")) return Building2;
+    if (value.includes("company")) return BriefcaseBusiness;
   if (value.includes("vehicle")) return Bus;
   if (value.includes("weighment")) return Weight;
   if (value.includes("tyre")) return Disc3;
   if (value.includes("wheel rim")) return Cog;
   if (value.includes("seal")) return PenTool;
+    if (value.includes("abbreviation")) return BookText;
 
   return FileText;
 };

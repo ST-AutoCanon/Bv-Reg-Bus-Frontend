@@ -814,16 +814,18 @@ console.log("Final Profile Photo URL:", profilePhotoUrl);
 
   return (
     <Container
-      maxW="100%"
-      width="100%"
-      bg="#fff"
-      p={0}
-      position="sticky"
-      top={0}
-      zIndex={1000}
-      boxShadow="0 2px 5px rgba(0,0,0,0.12)"
-      borderBottom="1px solid #e5e5e5"
-    >
+  maxW="100%"
+  width="100%"
+  bg="#fff"
+  p={0}
+  position="fixed"
+  top={0}
+  left={0}
+  right={0}
+  zIndex={9999}
+  boxShadow="0 2px 5px rgba(0,0,0,0.12)"
+  borderBottom="1px solid #e5e5e5"
+>
       <Flex
         width="100%"
         minHeight="96px"
