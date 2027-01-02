@@ -10,7 +10,7 @@ import Busimage from "../../../../assets/images/Busimage1.png";
 import ApproveSuccess from "../../../Auth/approveSuccess";
 import SealSignDetails from "../components/SealSignDetails";
 import Abbreviation from "../components/Abbrevation";
-import StatusPopup from "../components/StatusPopup";
+import CompanyDetails from "../components/NonTechnical/CompanyDetails";
 
 import {
   type FormValues,
@@ -477,7 +477,6 @@ const Details = ({
   const mainContentRef = useRef<HTMLElement | null>(null);
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [subCategories, setSubCategories] = useState<SubCategory[]>([]);
@@ -512,10 +511,6 @@ const Details = ({
     useState<Submission | null>(null);
 
   const [dataSaved, setDataSaved] = useState(false);
-  const [statusPopup, setStatusPopup] = useState<{
-    message: string;
-    type: "success" | "error";
-  } | null>(null);
 
   const successMsg = "Data Saved Successfully";
 
@@ -1491,6 +1486,26 @@ const Details = ({
       );
       return false;
     }
+    // Pattern / Regex validation
+    if (
+      typeof validation.pattern === "string" &&
+      validation.pattern.trim() !== ""
+    ) {
+      try {
+        const regex = new RegExp(validation.pattern);
+
+        if (!regex.test(value)) {
+          setError(
+            typeof validation.patternMessage === "string"
+              ? validation.patternMessage
+              : `${displayLabel} has an invalid format.`,
+          );
+          return false;
+        }
+      } catch (err) {
+        console.error("Invalid validation regex:", err);
+      }
+    }
 
     // Email validation
     if (
@@ -1502,7 +1517,7 @@ const Details = ({
     }
 
     return true;
-  };
+  };;
 
   /*
   |--------------------------------------------------------------------------
@@ -1516,7 +1531,9 @@ const Details = ({
     const currentValues = {
       ...manufacturerSuggestions,
       ...(formValues[currentSubCategory.id] || {}),
-    }; const errors: Record<string, string> = {};
+    };
+
+    const errors: Record<string, string> = {};
 
     const technologyFieldNames = [
       "regenerativeBraking",
@@ -1538,15 +1555,11 @@ const Details = ({
       let fieldNames = [field.name];
 
       if (technologyFieldNames.includes(field.name)) {
-        fieldNames = variants.map(
-          (variant) => `${field.name}_${variant.id}`
-        );
+        fieldNames = variants.map((variant) => `${field.name}_${variant.id}`);
       }
 
       if (weighmentFieldNames.includes(field.name)) {
-        fieldNames = wdVariants.map(
-          (variant) => `${field.name}_${variant.id}`
-        );
+        fieldNames = wdVariants.map((variant) => `${field.name}_${variant.id}`);
       }
 
       fieldNames.forEach((fieldName) => {
@@ -1564,8 +1577,7 @@ const Details = ({
           normalizeFieldName("nameaddressmanufacture");
 
         if (isManufacturerAddress) {
-          const hasValidPincode =
-            /(?:^|\D)[1-9]\d{5}(?!\d)/.test(value);
+          const hasValidPincode = /(?:^|\D)[1-9]\d{5}(?!\d)/.test(value);
 
           if (!hasValidPincode) {
             const message =
@@ -1583,8 +1595,8 @@ const Details = ({
           (field.type === "checkbox"
             ? rawValue !== true
             : value === undefined ||
-            value === null ||
-            String(value).trim() === "")
+              value === null ||
+              String(value).trim() === "")
         ) {
           console.log("VALIDATION FAILED FIELD:", {
             fieldName,
@@ -1595,17 +1607,13 @@ const Details = ({
             validation: field.validation,
           });
 
-          errors[fieldName] =
-            field.placeholder || `${field.label} is required`;
+          errors[fieldName] = field.placeholder || `${field.label} is required`;
 
           return;
         }
 
         if (!value) return;
-        if (
-          validation.numericOnly === true &&
-          !/^\d+$/.test(value)
-        ) {
+        if (validation.numericOnly === true && !/^\d+$/.test(value)) {
           errors[fieldName] = "Only numbers are allowed";
           return;
         }
@@ -1627,44 +1635,51 @@ const Details = ({
             `Maximum ${validation.maxLength} characters allowed`;
           return;
         }
+        // Pattern / Regex validation
+        if (
+          typeof validation.pattern === "string" &&
+          validation.pattern.trim() !== ""
+        ) {
+          try {
+            const regex = new RegExp(validation.pattern);
+
+            if (!regex.test(value)) {
+              errors[fieldName] =
+                typeof validation.patternMessage === "string"
+                  ? validation.patternMessage
+                  : `${field.label} has an invalid format.`;
+
+              return;
+            }
+          } catch (err) {
+            console.error("Invalid validation regex:", {
+              field: field.name,
+              pattern: validation.pattern,
+              error: err,
+            });
+          }
+        }
 
         if (
           (validation.email === true || field.type === "email") &&
           !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
         ) {
           errors[fieldName] = "Enter a valid email address";
+          return;
         }
       });
-
     });
-
 
     setFieldErrors(errors);
 
     if (Object.keys(errors).length > 0) {
-      const firstError = Object.values(errors)[0];
-
-      const isPinCodeError = Object.values(errors).some(
-        (message) =>
-          message.toLowerCase().includes("pin code")
-      );
-
-      if (isPinCodeError) {
-        setError("");
-        setStatusPopup({
-          message: firstError,
-          type: "error",
-        });
-      } else {
-        setError(firstError);
-      }
-
+      setError(Object.values(errors)[0]);
       return false;
     }
 
     setError("");
     return true;
-  }
+  };
 
   /*
   |--------------------------------------------------------------------------
@@ -1873,31 +1888,8 @@ const Details = ({
       {/* RIGHT CONTENT */}
       <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         {/* BLUE VEHICLE INFORMATION HEADER */}
-        <div className="flex min-h-[90px] shrink-0 flex-wrap items-center gap-3 bg-[#205F8F] px-3 py-3 text-white sm:gap-8 sm:px-8 sm:py-5">
-          
-          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full border-2 border-yellow-400 bg-white sm:h-[70px] sm:w-[70px] sm:border-4">
-            {/* <img
-              src={getVehicleImageUrl(submission?.vehicleImage)}
-              alt="Vehicle"
-              className="h-full w-full rounded-full object-cover"
-              onLoad={(event) => {
-                console.log("[VEHICLE IMAGE SUCCESS]", {
-                  imageURL: event.currentTarget.src,
-                  naturalWidth: event.currentTarget.naturalWidth,
-                  naturalHeight: event.currentTarget.naturalHeight,
-                });
-              }}
-              onError={(event) => {
-                console.error("[VEHICLE IMAGE FAILED]", {
-                  imageURL: event.currentTarget.src,
-                  error: "Browser could not load vehicle image",
-                });
-
-                event.currentTarget.onerror = null;
-                event.currentTarget.src = Busimage;
-              }}
-            /> */}
-
+        <div className="flex min-h-[90px] shrink-0 flex-wrap items-center gap-8 bg-[#205F8F] px-8 py-5 text-white">
+          <div className="h-[70px] w-[70px] shrink-0 overflow-hidden rounded-full border-4 border-yellow-400 bg-white">
             <img
               src={getVehicleImageUrl(submission?.vehicleImage)}
               alt="Vehicle"
@@ -1912,7 +1904,7 @@ const Details = ({
             />
           </div>
 
-          <div className="grid min-w-0 flex-1 grid-cols-2 gap-x-3 gap-y-3 sm:gap-x-8 sm:gap-y-4 md:grid-cols-4">
+          <div className="grid flex-1 grid-cols-2 gap-x-8 gap-y-4 md:grid-cols-4">
             <div>
               <p className="text-sm font-semibold">Vehicle Type</p>
               <p className="text-sm font-bold">
@@ -1937,12 +1929,7 @@ const Details = ({
             <div>
               <p className="text-sm font-semibold">Page</p>
               <p className="text-sm font-bold">
-                {currentSubCategory?.categoryId
-                  ? categories.find(
-                    (category) =>
-                      category.id === currentSubCategory.categoryId
-                  )?.name || currentCategory?.name
-                  : currentCategory?.name || "Manufacturer Details"}
+                {currentCategory?.name || "Manufacturer Details"}
               </p>
             </div>
           </div>
@@ -1955,7 +1942,8 @@ const Details = ({
           className="min-h-0 w-full flex-1 overflow-x-hidden overflow-y-auto"
         >
           {currentCategory?.code !== "SEAL_SIGN_DETAILS" &&
-            currentCategory?.code !== "ABBREVIATIONS" && (
+            currentCategory?.code !== "ABBREVIATIONS" &&
+            currentCategory?.code !== "COMPANY_DETAILS" && (
               <div className="sticky top-0 z-[100] w-full bg-white px-5 shadow-sm">
                 {loadingSubCategories ? (
                   <div className="py-4 text-sm text-slate-500">
@@ -1990,7 +1978,9 @@ const Details = ({
               return null;
             })()}
 
-            {currentCategory?.code === "SEAL_SIGN_DETAILS" ? (
+            {currentCategory?.code === "COMPANY_DETAILS" ? (
+              <CompanyDetails token={token} apiUrl={API_URL} />
+            ) : currentCategory?.code === "SEAL_SIGN_DETAILS" ? (
               <SealSignDetails
                 submissionId={submissionId}
                 token={token}
@@ -2075,15 +2065,15 @@ const Details = ({
                     </div>
                   )}
 
+                  {/* FORM ACTIONS */}
 
-                  {/* FORM ACTIONS - DESKTOP ONLY */}
-<div className="mt-6 hidden w-full px-6 pb-6 sm:block">
-  <FormActions
-    onCancel={handleCancel}
-    onSave={() => void handleSave()}
-    saving={saving}
-  />
-</div>
+                  <div className="mt-6 w-full px-6 pb-6">
+                    <FormActions
+                      onCancel={handleCancel}
+                      onSave={() => void handleSave()}
+                      saving={saving}
+                    />
+                  </div>
                 </div>
               </>
             )}
@@ -2112,34 +2102,29 @@ const Details = ({
             </button>
           </div>
         </div> */}
-        {/* MOBILE ACTIONS */}
-{currentCategory?.code !== "SEAL_SIGN_DETAILS" && (
-  <div className="sticky bottom-0 z-50 w-full shrink-0 border-t border-gray-200 bg-white p-4 sm:hidden">
-    <div className="grid w-full grid-cols-2 gap-3">
+        {currentCategory?.code !== "SEAL_SIGN_DETAILS" && (
+          <div className="sticky bottom-0 bg-white p-4 sm:hidden">
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={handleCancel}
+                disabled={saving}
+                className="flex-1 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700"
+              >
+                Cancel
+              </button>
 
-      {/* Cancel Button */}
-      <button
-        type="button"
-        onClick={handleCancel}
-        disabled={saving}
-        className="!box-border !flex !h-12 !w-full !min-w-0 !items-center !justify-center !rounded-lg !border-2 !border-gray-500 !bg-white !px-3 !py-0 !text-center !text-base !font-semibold !leading-none !text-gray-900 !whitespace-nowrap hover:!bg-gray-100 disabled:!cursor-not-allowed disabled:!opacity-50"
-      >
-        Cancel
-      </button>
-
-      {/* Submit Button */}
-      <button
-        type="button"
-        onClick={() => void handleSave()}
-        disabled={saving}
-        className="!box-border !flex !h-12 !w-full !min-w-0 !items-center !justify-center !rounded-lg !border-2 !border-[#2875bd] !bg-[#2875bd] !px-3 !py-0 !text-center !text-base !font-semibold !leading-none !text-white !whitespace-nowrap hover:!bg-blue-700 disabled:!cursor-not-allowed disabled:!opacity-50"
-      >
-        {saving ? "Saving..." : "Submit"}
-      </button>
-
-    </div>
-  </div>
-)}
+              <button
+                type="button"
+                onClick={() => void handleSave()}
+                disabled={saving}
+                className="flex-1 rounded-lg bg-[#2875bd] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+              >
+                {saving ? "Saving..." : "Submit"}
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* SUCCESS POPUP */}
@@ -2150,13 +2135,6 @@ const Details = ({
           onClose={() => setDataSaved(false)}
         />
       ) : null}
-      {statusPopup && (
-        <StatusPopup
-          message={statusPopup.message}
-          type={statusPopup.type}
-          onClose={() => setStatusPopup(null)}
-        />
-      )}
     </div>
   );
 };

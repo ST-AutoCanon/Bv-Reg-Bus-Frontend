@@ -321,15 +321,15 @@ setSubmissions(result);
         boxSizing: "border-box",
       }}
     >
-      <main
-        style={{
-          width: "100%",
-          maxWidth: "1600px",
-          margin: "0 auto",
-          padding: "40px 4% 40px",
-          boxSizing: "border-box",
-        }}
-      >
+<main
+  style={{
+    width: "100%",
+    maxWidth: "1600px",
+    margin: "0 auto",
+    padding: "136px 4% 40px",
+    boxSizing: "border-box",
+  }}
+>
         {/* BUS Heading and Add New Request */}
 
         <div
